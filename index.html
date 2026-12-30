@@ -764,7 +764,7 @@ function showDownloadReady(blob,name){
       (en?"Open file in a new tab":"Buka file di tab baru")+"</a>")+
     '<a class="dl-open" href="'+url+'" download="'+esc(name)+'">'+
     (en?"Direct download link":"Tautan unduh langsung")+'</a>'+
-    (panel?'<a class="dl-open" href="https://rudolf-web.github.io/generator-e-book/" target="_top" rel="noopener">'+
+    (panel?'<a class="dl-open" href="https://rudolf-web.github.io/generator-ebook/" target="_top" rel="noopener">'+
       (en?"Open GitHub version to download":"Buka versi GitHub untuk unduh")+'</a>':"")+
     '</div><p class="dl-result" role="status"></p>';
   if(el){
@@ -1983,9 +1983,12 @@ function drawFullCoverImage(ctx,img,W,H){
   ctx.drawImage(img,(W-img.width*scale)/2,(H-img.height*scale)/2,img.width*scale,img.height*scale);
 }
 
-function drawCover(canvas){
+function drawCover(canvas,outW,outH){
   if(!canvas)return;
-  var W=canvas.width=800,H=canvas.height=1200,ctx=canvas.getContext("2d");
+  var W=800,H=1200;
+  canvas.width=outW||800;canvas.height=outH||1200;
+  var ctx=canvas.getContext("2d");
+  ctx.scale(canvas.width/800,canvas.height/1200);
   if(state.coverSource==="canva"&&canvaCoverImg.complete&&canvaCoverImg.naturalWidth){
     drawFullCoverImage(ctx,canvaCoverImg,W,H);return;
   }
@@ -2228,7 +2231,7 @@ function renderCover(){
     img.src=URL.createObjectURL(f);};
   if($("btnClearImg"))$("btnClearImg").onclick=function(){state.coverImage=null;renderCover();};
   $("btnDlCover").onclick=function(){syncFormToState();var c=document.createElement("canvas");
-    drawCover(c);c.toBlob(function(blob){downloadBlob(blob,fileSlug()+"-cover.png");toast(t().toastCover);},"image/png");};
+    drawCover(c,1600,2400);c.toBlob(function(blob){downloadBlob(blob,fileSlug()+"-cover.png");toast(t().toastCover);},"image/png");};
   syncFormToState();drawCover($("coverCanvas"));
 }
 
@@ -2446,9 +2449,9 @@ function renderPreview(){
       '<span class="wc">'+esc(d.pageOf(state.previewPage+1,total))+"</span>"+
       '<button class="btn btn-line btn-sm" id="pvNext" type="button">'+esc(d.next)+" →</button></div>":"")+
     '<div id="downloadStatus" class="download-status" role="status" aria-live="polite"></div>'+
-    (inPanelFrame()?'<a class="github-dl" href="https://rudolf-web.github.io/generator-e-book/" target="_top" rel="noopener">'+
+    (inPanelFrame()?'<a class="github-dl" href="https://rudolf-web.github.io/generator-ebook/" target="_top" rel="noopener">'+
       (state.uiLang==="en"?"Download not working in this panel? Open the GitHub version":"Unduhan tidak jalan di panel ini? Buka versi GitHub")+
-      '<span>rudolf-web.github.io/generator-e-book</span></a>':"")+
+      '<span>rudolf-web.github.io/generator-ebook</span></a>':"")+
     '<div class="export-grid">'+
     [["PDF "+state.paper,d.expPdf,"pdf"],["Word (.doc) "+state.paper,d.expWord,"doc"],["EPUB",d.expEpub,"epub"],
      ["HTML",d.expHtml,"html"],["TXT",d.expTxt,"txt"]].map(function(x){
@@ -2471,7 +2474,7 @@ function renderPreview(){
 }
 
 /* ================= Ekspor / Export ================= */
-function coverCanvasEl(){var c=document.createElement("canvas");syncFormToState();drawCover(c);return c;}
+function coverCanvasEl(){var c=document.createElement("canvas");syncFormToState();drawCover(c,1600,2400);return c;}
 function coverBlob(type,q){return new Promise(function(res){coverCanvasEl().toBlob(res,type,q);});}
 function bookPlainText(){
   var bd=bt(),out=[cleanField(state.title)];
@@ -2571,6 +2574,351 @@ function bookHTMLDoc(forWord,coverDataUrl){
   return h;
 }
 
+
+function bookHTMLPreviewDoc(coverDataUrl){
+  /* Ekspor HTML sama persis seperti pratinjau / HTML export identical to preview */
+  var mainCss=Array.prototype.map.call(document.querySelectorAll("style"),
+    function(st){return st.textContent;}).join("\n");
+  var secs=previewSections().map(function(sec){
+    var html=sec.html;
+    if(sec.key==="cover")
+      html='<div class="'+bookClass("cover-page")+'"><img src="'+coverDataUrl+
+        '" alt="Cover" style="display:block;width:100%;height:auto"></div>';
+    html=html.replace(/<button type="button" class="toc-item/g,'<div class="toc-item')
+             .replace(/<\/button>/g,"</div>");
+    return html;
+  }).join("");
+  return "<!DOCTYPE html><html lang=\""+state.bookLang+"\"><head><meta charset=\"utf-8\">"+
+    "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"+
+    esc(cleanField(state.title))+"</title>"+
+    '<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">'+
+    "<style>"+mainCss+
+    "\nbody{background:#e9e2d2;padding:34px 16px}.book{margin:0 auto 34px}"+
+    "@media print{body{background:#fff;padding:0}.book{box-shadow:none;border:0;page-break-after:always;max-width:none}}"+
+    "</style></head><body>"+secs+"</body></html>";
+}
+
+/* --- PDF dari pratinjau persis / PDF rendered exactly from the preview ---
+   Halaman buku dirender dari tampilan pratinjau yang sama (cover Canva utuh,
+   ilustrasi bab, blok kutipan, font, dan warna), lalu disusun menjadi PDF
+   resolusi tinggi. Bila render gagal, dipakai pembuat PDF lama. */
+var pdfFontCssCache=null;
+function pdfFetchTimeout(url,ms){
+  return new Promise(function(resolve,reject){
+    var done=false,timer=setTimeout(function(){if(!done){done=true;reject(new Error("timeout"));}},ms);
+    fetch(url).then(function(r){if(!done){done=true;clearTimeout(timer);resolve(r);}},
+      function(e){if(!done){done=true;clearTimeout(timer);reject(e);}});
+  });
+}
+function blobToDataUrl(blob){
+  return new Promise(function(resolve,reject){
+    var fr=new FileReader();
+    fr.onload=function(){resolve(fr.result);};
+    fr.onerror=reject;fr.readAsDataURL(blob);
+  });
+}
+async function pdfFontCss(){
+  if(pdfFontCssCache!==null)return pdfFontCssCache;
+  try{
+    var url="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800"+
+      "&family=Plus+Jakarta+Sans:wght@400;500;600;700;800"+
+      "&family=Lora:ital,wght@0,400;0,600;1,400&display=swap";
+    var css=await (await pdfFetchTimeout(url,7000)).text();
+    var blocks=css.split("/*").filter(function(b){var t=b.trim();return t.indexOf("latin */")===0||t.indexOf("latin-ext */")===0;});
+    var faces=blocks.join("/*");
+    var urls=[];faces.replace(/url\((https:[^)]+)\)/g,function(m,u){if(urls.indexOf(u)<0)urls.push(u);return m;});
+    for(var i=0;i<urls.length;i++){
+      var blob=await (await pdfFetchTimeout(urls[i],7000)).blob();
+      var data=await blobToDataUrl(blob);
+      faces=faces.split(urls[i]).join(data);
+    }
+    pdfFontCssCache=faces;
+  }catch(e){pdfFontCssCache="";}
+  return pdfFontCssCache;
+}
+function pdfPageCss(PW,PH){
+  return ".pdf-stage{font-family:'Plus Jakarta Sans',sans-serif}"+
+  ".book.pdf-page{max-width:none;width:"+PW+"px;height:"+PH+"px;min-height:"+PH+"px;margin:0;"+
+  "border:0;border-radius:0;box-shadow:none;padding:62px 68px 78px;overflow:hidden;position:relative}"+
+  ".book.pdf-page.title-page{padding-top:62px;padding-bottom:78px}"+
+  ".book.pdf-page .toc-item{cursor:default;appearance:none;-webkit-appearance:none}"+
+  ".pdf-footer{position:absolute;left:0;right:0;bottom:32px;text-align:center;"+
+  "font-family:'Plus Jakarta Sans',sans-serif;font-size:.86rem;font-weight:700;color:#8a97a3}";
+}
+function splitOversizeBlock(block,stage,makePage,limit){
+  /* Pecah blok yang lebih tinggi dari satu halaman menjadi bagian-bagian. */
+  function heightOf(el){
+    var page=makePage();page.appendChild(el);stage.appendChild(page);
+    var h=page.scrollHeight;stage.removeChild(page);return h;
+  }
+  var tag=block.tagName.toLowerCase();
+  if(tag==="p"||tag==="blockquote"){
+    var text=block.textContent.trim();
+    var sentences=text.match(/[^.!?]+[.!?]+["\u201D]?\s*/g)||[text];
+    var parts=[],cur="";
+    sentences.forEach(function(sn){
+      if(cur&&(cur+sn).length>420){parts.push(cur.trim());cur=sn;}
+      else cur+=sn;
+    });
+    if(cur.trim())parts.push(cur.trim());
+    if(parts.length<2)return [block];
+    return parts.map(function(t,i){
+      var c=block.cloneNode(false);
+      if(i>0)c.classList.remove("lead");
+      if(tag==="blockquote"){var p=document.createElement("p");p.textContent=t;c.appendChild(p);}
+      else c.textContent=t;
+      return c;
+    });
+  }
+  if(tag==="ol"||tag==="ul"){
+    var items=Array.prototype.slice.call(block.children),groups=[],curList=null;
+    items.forEach(function(li){
+      if(!curList){curList=block.cloneNode(false);groups.push(curList);}
+      curList.appendChild(li.cloneNode(true));
+      if(heightOf(curList.cloneNode(true))>limit&&curList.children.length>1){
+        curList.removeChild(curList.lastChild);
+        curList=block.cloneNode(false);curList.appendChild(li.cloneNode(true));groups.push(curList);
+      }
+    });
+    return groups.length?groups:[block];
+  }
+  if(tag==="table"){
+    var rows=Array.prototype.slice.call(block.querySelectorAll("tbody tr"));
+    if(rows.length<2)return [block];
+    var head=block.querySelector("thead"),tables=[],curTable=null,curBody=null;
+    rows.forEach(function(tr){
+      if(!curTable){
+        curTable=block.cloneNode(false);
+        if(head)curTable.appendChild(head.cloneNode(true));
+        curBody=document.createElement("tbody");curTable.appendChild(curBody);tables.push(curTable);
+      }
+      curBody.appendChild(tr.cloneNode(true));
+      if(heightOf(curTable.cloneNode(true))>limit&&curBody.children.length>1){
+        curBody.removeChild(curBody.lastChild);
+        curTable=block.cloneNode(false);
+        if(head)curTable.appendChild(head.cloneNode(true));
+        curBody=document.createElement("tbody");curTable.appendChild(curBody);
+        curBody.appendChild(tr.cloneNode(true));tables.push(curTable);
+      }
+    });
+    return tables.length?tables:[block];
+  }
+  if(block.children&&block.children.length>1&&tag==="div"){
+    var out=[];
+    Array.prototype.slice.call(block.children).forEach(function(child){
+      var wrap=block.cloneNode(false);wrap.appendChild(child.cloneNode(true));out.push(wrap);
+    });
+    return out;
+  }
+  return [block];
+}
+async function buildPDF(onProgress){
+  syncFormToState();
+  var en=state.uiLang==="en";
+  function prog(pct,msg){if(onProgress)onProgress(pct,msg);}
+  var PW=state.paper==="F4"?813:794,PH=state.paper==="F4"?1247:1123;
+  var PTW=state.paper==="F4"?612:595,PTH=state.paper==="F4"?936:842;
+  var SCALE=2.5,limit=PH-40;
+  try{
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    prog(48,en?"Rendering pages exactly as in the preview...":"Merender halaman sama persis seperti pratinjau...");
+    var fontCss=await pdfFontCss();
+    var mainCss=Array.prototype.map.call(document.querySelectorAll("style"),
+      function(st){return st.textContent;}).join("\n");
+    var secs=previewSections();
+    var stage=document.createElement("div");
+    stage.className="pdf-stage";
+    stage.style.cssText="position:fixed;left:-12000px;top:0;width:"+PW+"px;visibility:hidden;z-index:-1";
+    document.body.appendChild(stage);
+    var styleEl=document.createElement("style");
+    styleEl.textContent=pdfPageCss(PW,PH);
+    stage.appendChild(styleEl);
+    function makePage(cls){
+      var page=document.createElement("div");
+      page.className=(cls||"book style-"+state.innerStyle+" quote-"+(state.quoteStyle||"kotak"))+" pdf-page";
+      return page;
+    }
+    /* Muat dulu semua ilustrasi agar tinggi halaman terukur benar */
+    var preload=document.createElement("div");
+    preload.innerHTML=secs.map(function(x){return x.html;}).join("");
+    stage.appendChild(preload);
+    await Promise.all(Array.prototype.map.call(preload.querySelectorAll("img"),function(img){
+      return img.complete&&img.naturalWidth?Promise.resolve():
+        new Promise(function(res){img.onload=res;img.onerror=res;});
+    }));
+    stage.removeChild(preload);
+    /* Susun halaman dari tiap bagian pratinjau */
+    var pages=[]; /* {key, el} tanpa cover */
+    for(var si=1;si<secs.length;si++){
+      var holder=document.createElement("div");
+      holder.innerHTML=secs[si].html;
+      var secEl=holder.firstElementChild;
+      var foot=secEl.querySelector(".book-footer");
+      if(foot)foot.parentNode.removeChild(foot);
+      var cls=secEl.className;
+      if(secs[si].key==="title"){
+        var tp=makePage(cls);tp.classList.add("pdf-page");
+        Array.prototype.slice.call(secEl.childNodes).forEach(function(n){tp.appendChild(n);});
+        pages.push({key:secs[si].key,el:tp});
+        continue;
+      }
+      var blocks=Array.prototype.slice.call(secEl.children);
+      var expanded=[];
+      blocks.forEach(function(b){expanded.push(b);});
+      blocks=expanded;
+      var cur=null;
+      function newPage(){
+        cur=makePage(cls);stage.appendChild(cur);
+        pages.push({key:secs[si].key,el:cur});
+        return cur;
+      }
+      newPage();
+      for(var bi=0;bi<blocks.length;bi++){
+        var block=blocks[bi];
+        cur.appendChild(block);
+        if(cur.scrollHeight>limit&&cur.children.length>1){
+          cur.removeChild(block);
+          /* blok tunggal lebih tinggi dari halaman: pecah */
+          var probe=makePage(cls);probe.appendChild(block.cloneNode(true));stage.appendChild(probe);
+          var alone=probe.scrollHeight;stage.removeChild(probe);
+          if(alone>limit){
+            var parts=splitOversizeBlock(block,stage,function(){return makePage(cls);},limit);
+            if(parts.length>1){
+              blocks.splice.apply(blocks,[bi,1].concat(parts));
+              bi--;
+              continue;
+            }
+          }
+          newPage();
+          cur.appendChild(block);
+        }
+        /* judul jangan tertinggal sendirian di bawah halaman */
+        var tag=block.tagName.toLowerCase();
+        if((tag==="h3"||tag==="h2"||block.className.indexOf("chapter-kicker")>=0||
+            block.className.indexOf("chapter-rule")>=0)&&bi<blocks.length-1){
+          var next=blocks[bi+1];
+          cur.appendChild(next);
+          var over=cur.scrollHeight>limit;
+          cur.removeChild(next);
+          if(over&&cur.children.length>1){
+            cur.removeChild(block);
+            newPage();
+            cur.appendChild(block);
+          }
+        }
+      }
+    }
+    /* Nomor halaman sebenarnya + perbaiki daftar isi */
+    var startPage={};
+    pages.forEach(function(pg,i){
+      var num=i+2;
+      if(!(pg.key in startPage))startPage[pg.key]=num;
+      var f=document.createElement("div");f.className="pdf-footer";f.textContent=num;
+      pg.el.appendChild(f);
+    });
+    pages.forEach(function(pg){
+      if(pg.key!=="toc")return;
+      var items=pg.el.querySelectorAll(".toc-item .toc-page");
+      var order=[startPage.intro];
+      state.outline.forEach(function(_,i){order.push(startPage["ch"+(i+1)]);});
+      items.forEach(function(el,i){if(order[i])el.textContent=order[i];});
+    });
+    /* Tunggu gambar ilustrasi siap diukur/dirender */
+    var imgs=stage.querySelectorAll("img");
+    await Promise.all(Array.prototype.map.call(imgs,function(img){
+      return img.complete?Promise.resolve():
+        new Promise(function(res){img.onload=res;img.onerror=res;});
+    }));
+    /* Render tiap halaman menjadi gambar resolusi tinggi */
+    var pageImages=[];
+    /* Cover: gambar cover yang disetting, utuh satu halaman */
+    var coverPage=document.createElement("canvas");
+    coverPage.width=Math.round(PW*SCALE);coverPage.height=Math.round(PH*SCALE);
+    var cctx=coverPage.getContext("2d");
+    cctx.fillStyle="#102636";cctx.fillRect(0,0,coverPage.width,coverPage.height);
+    var coverEl=coverCanvasEl();
+    var cw=coverPage.height*2/3;
+    cctx.drawImage(coverEl,(coverPage.width-cw)/2,0,cw,coverPage.height);
+    pageImages.push(await new Promise(function(res){coverPage.toBlob(res,"image/jpeg",0.93);}));
+    for(var pi=0;pi<pages.length;pi++){
+      prog(50+Math.round(38*(pi+1)/pages.length),
+        (en?"Rendering page ":"Merender halaman ")+(pi+2)+" / "+(pages.length+1)+"...");
+      await paintFrame();
+      var clone=pages[pi].el.cloneNode(true);
+      clone.querySelectorAll("button").forEach(function(b){
+        b.removeAttribute("data-pv");b.removeAttribute("type");});
+      var wrap=document.createElement("div");
+      wrap.setAttribute("xmlns","http://www.w3.org/1999/xhtml");
+      wrap.style.cssText="width:"+PW+"px;height:"+PH+"px;margin:0;padding:0;background:#fffdf7";
+      var st=document.createElement("style");
+      st.textContent=fontCss+"\n"+mainCss+"\n"+pdfPageCss(PW,PH);
+      wrap.appendChild(st);wrap.appendChild(clone);
+      var xhtml=new XMLSerializer().serializeToString(wrap);
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+PW+'" height="'+PH+
+        '" viewBox="0 0 '+PW+" "+PH+'"><foreignObject x="0" y="0" width="'+PW+
+        '" height="'+PH+'">'+xhtml+"</foreignObject></svg>";
+      var svgUrl=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
+      try{
+        var img=new Image();
+        await new Promise(function(resolve,reject){
+          img.onload=resolve;img.onerror=reject;img.src=svgUrl;
+        });
+        var canvas=document.createElement("canvas");
+        canvas.width=Math.round(PW*SCALE);canvas.height=Math.round(PH*SCALE);
+        var ctx=canvas.getContext("2d");
+        ctx.fillStyle="#fffdf7";ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        pageImages.push(await new Promise(function(res){canvas.toBlob(res,"image/jpeg",0.92);}));
+      }finally{URL.revokeObjectURL(svgUrl);}
+    }
+    document.body.removeChild(stage);
+    prog(90,en?"Assembling the PDF file...":"Menyusun file PDF...");
+    return await assembleImagePDF(pageImages,PTW,PTH,Math.round(PW*SCALE),Math.round(PH*SCALE));
+  }catch(err){
+    var st2=document.querySelector(".pdf-stage");
+    if(st2&&st2.parentNode)st2.parentNode.removeChild(st2);
+    if(window.console)console.warn("PDF dari pratinjau gagal, memakai cara lama:",err);
+    return buildPDFLegacy();
+  }
+}
+async function assembleImagePDF(blobs,PTW,PTH,imgW,imgH){
+  var enc=new TextEncoder(),chunks=[],offsets=[],pos=0;
+  function push(data){
+    var bytes=typeof data==="string"?enc.encode(data):data;
+    chunks.push(bytes);pos+=bytes.length;
+  }
+  var n=blobs.length;
+  var pageIds=[],contentIds=[],imageIds=[];
+  for(var i=0;i<n;i++){pageIds.push(3+i*3);contentIds.push(4+i*3);imageIds.push(5+i*3);}
+  var totalObjects=2+n*3;
+  push("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
+  function obj(id,body){
+    offsets[id]=pos;push(id+" 0 obj\n");push(body);push("\nendobj\n");
+  }
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids ["+pageIds.map(function(id){return id+" 0 R";}).join(" ")+
+    "] /Count "+n+" >>");
+  for(var j=0;j<n;j++){
+    obj(pageIds[j],"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PTW+" "+PTH+"] "+
+      "/Resources << /XObject << /Im"+j+" "+imageIds[j]+" 0 R >> >> "+
+      "/Contents "+contentIds[j]+" 0 R >>");
+    var stream="q "+PTW+" 0 0 "+PTH+" 0 0 cm /Im"+j+" Do Q\n";
+    obj(contentIds[j],"<< /Length "+stream.length+" >>\nstream\n"+stream+"endstream");
+    var bytes=new Uint8Array(await blobs[j].arrayBuffer());
+    offsets[imageIds[j]]=pos;
+    push(imageIds[j]+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+imgW+
+      " /Height "+imgH+" /ColorSpace /DeviceRGB /BitsPerComponent 8 "+
+      "/Filter /DCTDecode /Length "+bytes.length+" >>\nstream\n");
+    push(bytes);push("\nendstream\nendobj\n");
+  }
+  var xref=pos;
+  push("xref\n0 "+(totalObjects+1)+"\n0000000000 65535 f \n");
+  for(var k=1;k<=totalObjects;k++)
+    push(("0000000000"+offsets[k]).slice(-10)+" 00000 n \n");
+  push("trailer\n<< /Size "+(totalObjects+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+  return new Blob(chunks,{type:"application/pdf"});
+}
+
 /* --- PDF (dibuat langsung di peramban / generated in-browser) --- */
 function pdfSafe(s){return String(s||"")
   .replace(/\u201C/g,"\x93").replace(/\u201D/g,"\x94")
@@ -2589,7 +2937,7 @@ function wrapText(text,maxChars){
 }
 function hexRGB(hex){var n=parseInt(hex.slice(1),16);
   return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255].map(function(v){return v.toFixed(3);}).join(" ");}
-function buildPDF(){
+function buildPDFLegacy(){
   var bd=bt(),th=THEMES[state.coverTheme]||THEMES.samudra;
   var PW=state.paper==="F4"?612:595,PH=state.paper==="F4"?936:842,M=56,streams=[];
   var pal={elegan:{a:"#0e7c7b",b:"#e8a33d",q:"#e6f3f1",n:"#fdf3df",band:"#0e2233"},
@@ -3016,7 +3364,7 @@ function xhtmlPage(title,body){
 }
 async function buildEPUB(){
   var bd=bt(),enc=new TextEncoder();
-  var cover=await coverBlob("image/jpeg",0.88);
+  var cover=await coverBlob("image/jpeg",0.93);
   var coverBytes=new Uint8Array(await cover.arrayBuffer());
   var uid="urn:uuid:"+[8,4,4,4,12].map(function(n){var s="";
     for(var i=0;i<n;i++)s+="0123456789abcdef"[Math.floor(Math.random()*16)];return s;}).join("-");
@@ -3140,15 +3488,15 @@ async function exportBook(fmt){
          "Cover, daftar isi, pendahuluan, dan semua bab sedang dimasukkan.",45,false);
     await paintFrame();
     var blob,name=fileSlug();
-    if(fmt==="pdf"){blob=buildPDF();name+=".pdf";}
+    if(fmt==="pdf"){blob=await buildPDF(function(pct,msg){setDownloadStatus((en?"Creating ":"Membuat file ")+label+"...",msg,pct,false);});name+=".pdf";}
     else if(fmt==="doc"){
-      var dataUrl=coverCanvasEl().toDataURL("image/jpeg",0.85);
+      var dataUrl=coverCanvasEl().toDataURL("image/jpeg",0.93);
       blob=new Blob(["\ufeff"+bookHTMLDoc(true,dataUrl)],{type:"application/msword"});name+=".doc";
     }
     else if(fmt==="epub"){blob=await buildEPUB();name+=".epub";}
     else if(fmt==="html"){
-      var dataUrl2=coverCanvasEl().toDataURL("image/jpeg",0.85);
-      blob=new Blob([bookHTMLDoc(false,dataUrl2)],{type:"text/html;charset=utf-8"});name+=".html";
+      var dataUrl2=coverCanvasEl().toDataURL("image/jpeg",0.93);
+      blob=new Blob([bookHTMLPreviewDoc(dataUrl2)],{type:"text/html;charset=utf-8"});name+=".html";
     }
     else{blob=new Blob([bookPlainText()],{type:"text/plain;charset=utf-8"});name+=".txt";}
     setDownloadStatus((en?"File created: ":"File selesai dibuat: ")+name,
