@@ -820,7 +820,7 @@ function validateIdea(){
 function stageIndices(n){var idx=[],i,v;for(i=0;i<n;i++){v=Math.round(i*14/(n-1));if(idx.indexOf(v)<0)idx.push(v);}
   while(idx.length<n){for(i=0;i<15&&idx.length<n;i++)if(idx.indexOf(i)<0)idx.push(i);}return idx.sort(function(a,b){return a-b;});}
 function summaryFor(i,n,stage,kw){
-  var L=state.bookLang,aud=state.audience||(L==="id"?"pembaca":"readers");
+  var L=state.bookLang,aud=(state.audience||"").replace(/^usia sekolah$/i,"siswa sekolah dasar")||(L==="id"?"pembaca":"readers");
   var k=kw.length?kw[i%kw.length]:"";
   var pos=i===0?"awal":(i===n-1?"akhir":"tengah");
   if(L==="id"){
@@ -843,11 +843,13 @@ function generateOutline(){
   applyDetection();
   var n=Math.min(15,Math.max(5,state.chapters));
   var arc=ARCS[state.bookLang][state.purpose]||ARCS[state.bookLang].mengajar;
+  var isAstro=(state.criteria||[]).indexOf("astronomi")>=0||(state.detected||[]).indexOf("astronomi")>=0;
+  if(isAstro&&state.purpose==="mengajar")arc=state.bookLang==="en"
+    ?["The Night Sky Above Us","Stars and Their Light","Constellations","The Sun, Our Star","The Moon and Its Phases","Planets Around the Sun","Eclipses","Galaxies Far Away","Observing with a Telescope","Keeping a Sky Journal","Questions Young Astronomers Ask","Caring for the Night Sky","A Journey Through Space","What We Have Learned","Keep Looking Up"]
+    :["Langit Malam di Atas Kita","Rasi Bintang","Bintang dan Cahayanya","Galaksi yang Sangat Jauh","Matahari, Bintang Kita","Pertanyaan Penjelajah Langit","Bulan dan Fase-Fasenya","Menjaga Langit Malam","Planet-Planet Mengelilingi Matahari","Perjalanan Menyusuri Antariksa","Gerhana Matahari dan Bulan","Hal-Hal yang Sudah Kita Pelajari","Mengamati Langit dengan Teleskop","Membuat Jurnal Pengamatan Langit","Teruslah Melihat ke Langit"];
   var idx=stageIndices(n),kw=keywords(state.synopsis+" "+state.title,state.bookLang);
   state.outline=idx.map(function(si,i){
     var title=arc[si];
-    if(kw.length&&i>0&&i<n-1&&i%2===0&&(state.purpose==="mengajar"||state.purpose==="bisnis"))
-      title=title+": "+cap(kw[i%kw.length]);
     return{title:cleanField(title),summary:cleanWriting(summaryFor(i,n,arc[si],kw))};
   });
   state.contents=state.outline.map(function(){return "";});
@@ -859,7 +861,7 @@ function generateOutline(){
 
 /* ================= Penulisan isi bab / Chapter writing ================= */
 function purposeSentence(i){
-  var L=state.bookLang,aud=state.audience||(L==="id"?"pembaca":"readers");
+  var L=state.bookLang,aud=(state.audience||"").replace(/^usia sekolah$/i,"siswa sekolah dasar")||(L==="id"?"pembaca":"readers");
   var map={
    id:{mengajar:"Tujuan akhirnya jelas: "+aud+" bukan hanya tahu, tetapi benar-benar bisa melakukannya sendiri.",
        menghibur:"Di balik setiap peristiwa, selalu ada hati yang belajar bertumbuh.",
@@ -1128,12 +1130,41 @@ function criteriaBlocks(i,n,r){
   });
   return out;
 }
+
+function astroParas(i){
+  var bank=[
+   ["Saat malam tiba dan lampu kota mulai redup, langit berubah menjadi panggung yang sangat luas. Titik-titik cahaya yang berkelip itu adalah bintang, benda langit yang memancarkan cahayanya sendiri. Sebagian tampak terang, sebagian redup, karena jarak dan ukuran bintang berbeda-beda.",
+    "Mengamati langit melatih kita untuk bertanya. Mengapa bintang berkelip? Mengapa bulan berubah bentuk? Mengapa ada cahaya yang bergerak perlahan di antara bintang? Pertanyaan sederhana seperti itu adalah awal ilmu astronomi."],
+   ["Bintang adalah bola gas panas yang sangat besar. Di dalamnya terjadi reaksi yang menghasilkan cahaya dan panas. Cahaya itu menempuh perjalanan yang sangat jauh sebelum sampai ke mata kita, sehingga bintang yang kita lihat malam ini cahayanya sudah berangkat bertahun-tahun yang lalu.",
+    "Warna bintang memberi petunjuk tentang suhunya. Bintang yang tampak biru biasanya lebih panas, sedangkan bintang yang tampak kemerahan lebih dingin. Kelap-kelip yang kita lihat bukan karena bintangnya berkedip, melainkan karena cahaya melewati udara bumi yang bergerak."],
+   ["Sejak dahulu manusia menghubungkan bintang-bintang terang menjadi gambar di langit. Pola itu disebut rasi bintang. Rasi membantu kita mengenali arah dan mengingat letak bintang, seperti peta raksasa di atas kepala kita.",
+    "Salah satu rasi yang mudah dikenali adalah Orion, dengan tiga bintang sejajar yang sering disebut Sabuk Orion. Di belahan bumi selatan, rasi Crux atau Salib Selatan membantu menunjukkan arah selatan."],
+   ["Matahari adalah bintang yang paling dekat dengan bumi. Cahayanya memberi terang dan hangat, membantu tumbuhan membuat makanan, dan membuat kehidupan di bumi dapat berlangsung. Tanpa matahari, bumi akan gelap dan sangat dingin.",
+    "Kita tidak boleh menatap matahari secara langsung, apalagi dengan teleskop tanpa penyaring khusus. Cahaya matahari sangat kuat dan dapat merusak mata. Mengamati matahari harus selalu didampingi orang dewasa dengan alat yang aman."],
+   ["Bulan adalah satelit alami bumi. Bulan tidak memancarkan cahaya sendiri; bulan tampak terang karena memantulkan cahaya matahari. Saat bulan mengelilingi bumi, bagian terang yang kita lihat berubah-ubah. Perubahan itu disebut fase bulan.",
+    "Fase bulan bergerak dari bulan baru, sabit, separuh, cembung, sampai purnama, lalu kembali lagi. Satu putaran fase berlangsung kira-kira 29,5 hari. Mencatat bentuk bulan setiap malam adalah kegiatan pengamatan yang seru dan mudah dilakukan."],
+   ["Planet adalah benda langit yang mengelilingi bintang dan tidak memancarkan cahaya sendiri. Dalam tata surya kita ada delapan planet: Merkurius, Venus, Bumi, Mars, Jupiter, Saturnus, Uranus, dan Neptunus.",
+    "Bumi adalah satu-satunya planet yang diketahui memiliki kehidupan. Planet lain memiliki ciri yang sangat berbeda: Venus sangat panas, Mars berwarna kemerahan, Jupiter sangat besar, dan Saturnus terkenal dengan cincinnya yang indah."],
+   ["Gerhana terjadi ketika cahaya terhalang oleh benda langit lain. Gerhana matahari terjadi saat bulan berada di antara matahari dan bumi. Gerhana bulan terjadi saat bumi berada di antara matahari dan bulan, sehingga bayangan bumi jatuh ke permukaan bulan.",
+    "Gerhana tidak terjadi setiap bulan karena lintasan bulan sedikit miring terhadap lintasan bumi. Saat gerhana matahari, kita tetap tidak boleh melihat matahari langsung tanpa kacamata gerhana khusus."],
+   ["Galaksi adalah kumpulan yang sangat besar berisi bintang, gas, dan debu antariksa. Bumi dan matahari berada dalam galaksi Bima Sakti. Pada malam yang sangat gelap dan jauh dari lampu kota, sebagian Bima Sakti tampak seperti pita cahaya redup melintasi langit.",
+    "Di luar Bima Sakti masih ada sangat banyak galaksi lain. Alam semesta jauh lebih luas daripada yang dapat kita bayangkan, dan para astronom terus menemukan hal baru dengan teleskop yang semakin canggih."],
+   ["Teleskop membantu kita melihat benda langit yang redup dan jauh. Dengan teleskop kecil, kita dapat melihat kawah di permukaan bulan, cincin Saturnus, dan bulan-bulan Jupiter. Namun, mata telanjang pun sudah cukup untuk memulai pengamatan.",
+    "Pilih tempat yang gelap dan aman, jauh dari lampu yang menyilaukan. Beri waktu bagi mata untuk terbiasa dengan gelap, lalu amati perlahan. Dampingi selalu kegiatan malam hari bersama orang dewasa."],
+   ["Penjelajah langit yang baik selalu mencatat pengamatannya. Tulis tanggal, jam, keadaan cuaca, dan gambar bentuk bulan atau bintang yang terlihat. Catatan sederhana itu, bila dilakukan berhari-hari, akan menunjukkan pola yang menarik.",
+    "Dari jurnal pengamatan, kita belajar bahwa ilmu pengetahuan lahir dari pengamatan yang tekun dan jujur. Satu catatan kecil hari ini dapat menjadi penemuan besar di masa depan."]];
+  var title=((state.outline[i]||{}).title||"").toLowerCase();
+  var pickIdx=/rasi/.test(title)?2:/galaksi/.test(title)?7:/matahari, bintang/.test(title)?3:
+    /bulan/.test(title)?4:/planet/.test(title)?5:/gerhana/.test(title)?6:
+    /teleskop|jurnal/.test(title)?8:/bintang dan cahaya/.test(title)?1:0;
+  return bank[pickIdx];
+}
 function genChapter(i,seed){
   var L=state.bookLang,ol=state.outline[i];if(!ol)return "";
   var n=state.outline.length,r=rng(hashStr(state.title+"|"+ol.title+"|"+seed+"|"+L));
   var sb=STYLE_BANK[L][state.style]||STYLE_BANK[L].santai,g=GENERIC[L];
   var kw=keywords(state.synopsis+" "+ol.title,L);
-  var aud=state.audience||(L==="id"?"pembaca":"readers");
+  var aud=(state.audience||"").replace(/^usia sekolah$/i,"siswa sekolah dasar")||(L==="id"?"pembaca":"readers");
   var paras=[],target=state.length==="pendek"?6:(state.length==="panjang"?13:9);
   var open=pick(r,sb.open);
   function joinOpen(phrase){return open+" "+(/[.!?]$/.test(open)?cap(phrase):phrase);}
@@ -1152,6 +1183,8 @@ function genChapter(i,seed){
     paras.push(pick(r,g.example)+" "+(kw.length?"Notice how "+kw[0]+" shows up in the daily life of "+aud+", often unnoticed. ":"")+
       pick(r,g.voice)+" "+pick(r,g.voice));
   }
+  var isAstro=(state.criteria||[]).indexOf("astronomi")>=0||(state.detected||[]).indexOf("astronomi")>=0;
+  if(isAstro&&L==="id"){target=Math.min(target,7);astroParas(i).forEach(function(x){paras.push(x);});}
   paras.push((L==="id"?"Subjudul: ":"Subheading: ")+pick(r,g.subHeads));
   while(paras.length<target){
     var kind=paras.length%3;
@@ -1166,7 +1199,12 @@ function genChapter(i,seed){
     ?["Pahami dulu masalahnya sebelum buru-buru mencari jawaban.","Mulai dari langkah terkecil yang bisa dilakukan hari ini.","Catat prosesnya, termasuk kegagalan yang memberi pelajaran.","Ajak orang lain berdiskusi; sudut pandang baru membuka jalan.","Ulangi dan perbaiki sampai hasilnya terasa nyata."]
     :["Understand the problem before rushing to find answers.","Start with the smallest step you can take today.","Record the process, including failures that teach you something.","Discuss it with others; a new perspective opens new paths.","Repeat and improve until the results feel real."];
   var list=pick(r,g.listHead)+"\n"+listItems.slice(0,state.length==="pendek"?3:5).map(function(x,j){return (j+1)+". "+x;}).join("\n");
-  paras.splice(2,0,(L==="id"?"Kutipan: ":"Quote: ")+pick(r,sb.reflect));
+  var astroQuote=(state.criteria||[]).indexOf("astronomi")>=0&&L==="id";
+  paras.splice(2,0,(L==="id"?"Kutipan: ":"Quote: ")+(astroQuote
+    ?pick(r,["Langit malam mengajarkan kita bahwa pertanyaan kecil dapat membawa kita sangat jauh.",
+             "Setiap bintang yang berkelip adalah undangan untuk terus bertanya dan mengamati.",
+             "Semakin kita mengenal langit, semakin kita menyadari betapa luas ciptaan yang menakjubkan ini."])
+    :pick(r,sb.reflect)));
   paras.splice(Math.max(3,paras.length-2),0,list);
   criteriaBlocks(i,n,r).forEach(function(b){paras.push(b);});
   paras.push((L==="id"?"Catatan penting: ":"Key note: ")+purposeSentence(i));
@@ -1989,7 +2027,7 @@ function drawCover(canvas,outW,outH){
   canvas.width=outW||800;canvas.height=outH||1200;
   var ctx=canvas.getContext("2d");
   ctx.scale(canvas.width/800,canvas.height/1200);
-  if(state.coverSource==="canva"&&canvaCoverImg.complete&&canvaCoverImg.naturalWidth){
+  if(state.coverSource==="canva"&&/perahu penyelamat/i.test(state.title||"")&&canvaCoverImg.complete&&canvaCoverImg.naturalWidth){
     drawFullCoverImage(ctx,canvaCoverImg,W,H);return;
   }
   if(state.coverSource==="unggah"&&state.coverFullImage){
@@ -2028,6 +2066,18 @@ function drawCover(canvas,outW,outH){
   var cs=resolvedCoverStyle();
   ctx.save();
   var motifKey=coverMotifKey();
+  if(motifKey==="astronomi"){
+    ctx.fillStyle="rgba(4,18,38,.55)";ctx.fillRect(0,0,W,H);
+    var sr=rng(2026);ctx.fillStyle="#ffffff";
+    for(var sj=0;sj<180;sj++){ctx.globalAlpha=.35+sr()*.65;ctx.beginPath();
+      ctx.arc(sr()*W,sr()*H*.82,1+sr()*2.6,0,Math.PI*2);ctx.fill();}
+    ctx.globalAlpha=1;ctx.fillStyle="#ffe9a8";
+    ctx.beginPath();ctx.arc(642,238,62,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=th.a;ctx.beginPath();ctx.arc(672,218,56,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#ffd166";ctx.lineWidth=10;
+    ctx.save();ctx.translate(590,930);ctx.rotate(-.32);
+    ctx.beginPath();ctx.ellipse(0,0,150,52,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  }
   var charY=state.coverLayout==="bawah"?390:(state.coverLayout==="atas"?790:930);
   var motifY=state.coverLayout==="bawah"?390:(state.coverLayout==="atas"?790:930);
   if(cs==="pixar"||cs==="clay"||cs==="anime"||cs==="flat"){
@@ -2358,7 +2408,7 @@ function chapterPageSpan(i){
   var w=words(state.contents[i]);
   if(!w)return {pendek:2,sedang:4,panjang:6}[state.length]||4;
   var blocks=String(state.contents[i]||"").split(/\n\s*\n/).filter(Boolean).length;
-  var perPage=state.paper==="F4"?360:300;
+  var perPage=state.paper==="F4"?520:430;
   return Math.max(1,Math.ceil((w+blocks*14+90)/perPage));
 }
 function bookPageMap(){
@@ -2367,7 +2417,7 @@ function bookPageMap(){
   return {cover:1,title:2,toc:3,intro:4,chapters:chapters,total:page-1};
 }
 function introParagraphs(){
-  var L=state.bookLang,aud=cleanField(state.audience)||(L==="en"?"readers":"pembaca");
+  var L=state.bookLang,aud=cleanField(state.audience).replace(/^usia sekolah$/i,"siswa sekolah dasar")||(L==="en"?"readers":"pembaca");
   var title=cleanField(state.title),syn=cleanWriting(state.synopsis);
   var first=state.outline.length?cleanField(state.outline[0].title):"";
   var mid=state.outline.length>2?cleanField(state.outline[Math.floor(state.outline.length/2)].title):"";
@@ -2712,7 +2762,372 @@ function splitOversizeBlock(block,stage,makePage,limit){
   }
   return [block];
 }
+/* --- PDF kanvas: dirender langsung, tidak bergantung foreignObject SVG
+   yang gagal bila ilustrasi Canva unggahan berukuran besar --- */
+function pdfLoadImage(src){
+  return new Promise(function(res){
+    if(!src){res(null);return;}
+    var img=new Image();
+    img.onload=function(){res(img);};
+    img.onerror=function(){res(null);};
+    img.src=src;
+  });
+}
+async function buildPDFCanvas(onProgress){
+  syncFormToState();
+  var en=state.bookLang==="en",bd=bt();
+  function prog(p,m){if(onProgress)onProgress(p,m);}
+  var PW=state.paper==="F4"?813:794,PH=state.paper==="F4"?1247:1123;
+  var PTW=state.paper==="F4"?612:595,PTH=state.paper==="F4"?936:842;
+  var SCALE=2,M=68,TOP=62,BOT=PH-82,CW=PW-2*M;
+  var pal={elegan:{a:"#0e7c7b",b:"#e8a33d",q:"#e6f3f1",n:"#fdf3df",band:"#0e2233"},
+           ceria:{a:"#d94f70",b:"#f2a03d",q:"#fdeef2",n:"#e8f6f3",band:"#7b2d8b"},
+           akademik:{a:"#1d4e79",b:"#8aa6bd",q:"#eaf1f8",n:"#f1f4f7",band:"#16324a"}}[state.innerStyle]||
+          {a:"#0e7c7b",b:"#e8a33d",q:"#e6f3f1",n:"#fdf3df",band:"#0e2233"};
+  if(document.fonts&&document.fonts.ready){try{await document.fonts.ready;}catch(e){}}
+  prog(48,en?"Rendering pages exactly as in the preview...":"Merender halaman sama persis seperti pratinjau...");
+  var pages=[],starts={},cur=null,curKey="";
+  function newPage(key){
+    var c=document.createElement("canvas");
+    c.width=PW*SCALE;c.height=PH*SCALE;
+    var x=c.getContext("2d");x.scale(SCALE,SCALE);
+    x.fillStyle="#fffdf7";x.fillRect(0,0,PW,PH);
+    x.fillStyle=pal.a;x.fillRect(0,0,PW,10);
+    cur={canvas:c,ctx:x,y:TOP,key:key};curKey=key;
+    pages.push(cur);
+    if(key&&!(key in starts))starts[key]=pages.length+1; /* +cover */
+    return cur;
+  }
+  function ensure(h){if(cur.y+h>BOT)newPage(curKey);}
+  function wrap(x,text,maxW){
+    var words=String(text||"").split(/\s+/).filter(Boolean),lines=[],line="";
+    words.forEach(function(w){
+      var test=line?line+" "+w:w;
+      if(x.measureText(test).width>maxW&&line){lines.push(line);line=w;}
+      else line=test;
+    });
+    if(line)lines.push(line);
+    return lines.length?lines:[""];
+  }
+  function textBlock(text,font,size,leading,color,opt){
+    opt=opt||{};
+    var indent=opt.indent||0,maxW=CW-indent-(opt.rightPad||0);
+    var probe=cur.ctx;probe.font=font;
+    var lines=wrap(probe,text,maxW);
+    lines.forEach(function(ln){
+      ensure(leading+2);
+      var x=cur.ctx;x.font=font;x.fillStyle=color;x.textBaseline="alphabetic";
+      var tx=M+indent;
+      if(opt.center){x.textAlign="center";tx=PW/2;}
+      else x.textAlign="left";
+      x.fillText(ln,tx,cur.y+size);
+      cur.y+=leading;
+    });
+    cur.y+=opt.spaceAfter||0;
+    return lines.length;
+  }
+  function rule(w,color){
+    ensure(26);var x=cur.ctx;x.fillStyle=color||pal.b;
+    x.fillRect(PW/2-(w||64)/2,cur.y,w||64,5);cur.y+=26;
+  }
+  function box(title,body,bg,bar,quote){
+    var font=quote?"italic 600 19px 'Playfair Display',Georgia,serif":"400 16.5px Lora,Georgia,serif";
+    var leading=quote?29:27;
+    var probe=cur.ctx;probe.font=font;
+    var bodyLines=[];
+    String(body||"").split("\n").forEach(function(part){
+      wrap(probe,part,CW-52).forEach(function(l){bodyLines.push(l);});
+    });
+    var titleLines=title?wrap(probe,title.toUpperCase(),CW-52):[];
+    var total=22+titleLines.length*24+bodyLines.length*leading+16;
+    if(total<=BOT-TOP)ensure(total);
+    var startY=cur.y,segStart=cur.y;
+    function paintBg(endY){
+      var x=cur.ctx;
+      if(bg){x.fillStyle=bg;x.fillRect(M-12,segStart-8,CW+24,endY-segStart+16);}
+      if(bar){x.fillStyle=bar;x.fillRect(M-12,segStart-8,7,endY-segStart+16);}
+    }
+    cur.y+=14;
+    titleLines.forEach(function(ln){
+      if(cur.y+24>BOT){paintBg(cur.y);newPage(curKey);segStart=cur.y;cur.y+=14;}
+      var x=cur.ctx;x.font="800 14px 'Plus Jakarta Sans',sans-serif";
+      x.fillStyle=pal.a;x.textAlign="left";x.fillText(ln,M+22,cur.y+14);cur.y+=24;
+    });
+    bodyLines.forEach(function(ln){
+      if(cur.y+leading>BOT){paintBg(cur.y);newPage(curKey);segStart=cur.y;cur.y+=14;}
+      var x=cur.ctx;x.font=font;x.fillStyle=quote&&state.quoteStyle==="pita"?"#ffffff":"#22303c";
+      x.textAlign=quote&&state.quoteStyle==="kartu"?"center":"left";
+      x.fillText(ln,quote&&state.quoteStyle==="kartu"?PW/2:M+22,cur.y+(quote?19:16.5));
+      cur.y+=leading;
+    });
+    cur.y+=10;paintBg(cur.y);
+    /* teks di atas latar: gambar ulang bila latar menimpa (paintBg sesudah teks) */
+    cur.y+=18;
+  }
+  /* Kotak dengan latar digambar lebih dulu agar teks tidak tertutup */
+  function box2(title,body,bg,bar,quote){
+    var font=quote?"italic 600 19px 'Playfair Display',Georgia,serif":"400 16.5px Lora,Georgia,serif";
+    var leading=quote?29:27;
+    var probe=cur.ctx;probe.font=font;
+    var bodyLines=[];
+    String(body||"").split("\n").forEach(function(part){
+      wrap(probe,part,CW-56).forEach(function(l){bodyLines.push(l);});
+    });
+    var idx=0,first=true;
+    while(first||idx<bodyLines.length){
+      first=false;
+      var avail=BOT-cur.y-30;
+      var titleH=title?26:0;
+      var fit=Math.max(1,Math.floor((avail-titleH)/leading));
+      var take=bodyLines.slice(idx,idx+fit);
+      if(!take.length&&idx<bodyLines.length){newPage(curKey);continue;}
+      var h=titleH+take.length*leading+30;
+      ensure(h);
+      var x=cur.ctx,top=cur.y;
+      var useBg=quote&&state.quoteStyle==="pita"?pal.band:bg;
+      if(quote&&state.quoteStyle==="garis")useBg=null;
+      if(quote&&state.quoteStyle==="putus")useBg="#ffffff";
+      if(useBg){x.fillStyle=useBg;x.fillRect(M-12,top,CW+24,h);}
+      if(quote&&state.quoteStyle==="putus"){
+        x.strokeStyle=pal.a;x.lineWidth=2;x.setLineDash([7,6]);
+        x.strokeRect(M-12,top,CW+24,h);x.setLineDash([]);
+      }else if(bar){x.fillStyle=bar;x.fillRect(M-12,top,7,h);}
+      if(quote&&state.quoteStyle==="kartu"){x.fillStyle=pal.a;x.fillRect(M-12,top,CW+24,5);}
+      cur.y=top+16;
+      if(title){
+        x.font="800 14px 'Plus Jakarta Sans',sans-serif";x.fillStyle=pal.a;
+        x.textAlign="left";x.fillText(title.toUpperCase(),M+22,cur.y+14);cur.y+=26;
+      }
+      take.forEach(function(ln){
+        x.font=font;
+        x.fillStyle=quote&&state.quoteStyle==="pita"?"#ffffff":"#22303c";
+        x.textAlign=quote&&state.quoteStyle==="kartu"?"center":"left";
+        x.fillText(ln,quote&&state.quoteStyle==="kartu"?PW/2:M+22,cur.y+(quote?19:16.5));
+        cur.y+=leading;
+      });
+      cur.y=top+h+18;
+      idx+=take.length;
+      if(idx<bodyLines.length)newPage(curKey);
+    }
+  }
+  function chart(f){
+    var data=f.data&&f.data.length?f.data:[{label:"Data",value:1}];
+    ensure(360);
+    var x=cur.ctx,top=cur.y;
+    x.fillStyle="#f4f8f7";x.fillRect(M-12,top,CW+24,330);
+    x.fillStyle=pal.a;x.fillRect(M-12,top,7,330);
+    x.font="800 17px 'Plus Jakarta Sans',sans-serif";x.fillStyle=pal.band;x.textAlign="center";
+    x.fillText(f.title,PW/2,top+34);
+    var max=Math.max.apply(null,data.map(function(d){return d.value;}).concat([1]));
+    var base=top+262,step=(CW-70)/data.length,bw=Math.min(84,step-22);
+    var cols=["#0e7c7b","#e8a33d","#d94f70","#1d4e79","#7b2d8b","#2e7d4f"];
+    data.forEach(function(d,j){
+      var h=Math.max(10,190*d.value/max),bx=M+35+j*step+(step-bw)/2;
+      x.fillStyle=cols[j%cols.length];x.fillRect(bx,base-h,bw,h);
+      x.font="700 15px 'Plus Jakarta Sans',sans-serif";x.fillStyle="#22303c";
+      x.fillText(String(d.value),bx+bw/2,base-h-8);
+      x.font="600 13px 'Plus Jakarta Sans',sans-serif";x.fillStyle="#5d6d7a";
+      wrap(x,d.label,step-6).slice(0,2).forEach(function(ln,li){
+        x.fillText(ln,bx+bw/2,base+22+li*16);});
+    });
+    x.strokeStyle="#9db0bf";x.lineWidth=2;
+    x.beginPath();x.moveTo(M+24,base);x.lineTo(PW-M-24,base);x.stroke();
+    cur.y=top+348;
+    if(f.caption)textBlock(f.caption,"italic 400 15px Lora,Georgia,serif",15,23,"#5d6d7a",{spaceAfter:14});
+  }
+  async function illustration(i){
+    var data=canvaIllusData(i),img=data?await pdfLoadImage(data):null;
+    var h=370;
+    ensure(h+44);
+    var x=cur.ctx,top=cur.y;
+    if(img){
+      var scale=Math.max(CW/img.width,h/img.height);
+      x.save();x.beginPath();x.rect(M,top,CW,h);x.clip();
+      x.drawImage(img,M+(CW-img.width*scale)/2,top+(h-img.height*scale)/2,
+        img.width*scale,img.height*scale);
+      x.restore();
+    }else{
+      var motif=illusMotif(i);
+      var grad=x.createLinearGradient(0,top,0,top+h);
+      if(motif==="astronomi"||motif==="fisika"){grad.addColorStop(0,"#0b1e3a");grad.addColorStop(1,"#155e8a");}
+      else{grad.addColorStop(0,"#7ec8f2");grad.addColorStop(1,"#dff3ff");}
+      x.fillStyle=grad;x.fillRect(M,top,CW,h);
+      if(motif==="astronomi"||motif==="fisika"){
+        var r=rng(77+i);x.fillStyle="#ffffff";
+        for(var j=0;j<110;j++){x.globalAlpha=.4+r()*.6;x.beginPath();
+          x.arc(M+r()*CW,top+r()*h*.8,1+r()*2.2,0,Math.PI*2);x.fill();}
+        x.globalAlpha=1;x.fillStyle="#ffe9a8";
+        x.beginPath();x.arc(M+CW-110,top+78,42,0,Math.PI*2);x.fill();
+        x.fillStyle="#0b1e3a";x.beginPath();x.arc(M+CW-88,top+64,38,0,Math.PI*2);x.fill();
+        x.fillStyle="#e8a33d";x.beginPath();x.arc(M+CW/2,top+190,64,0,Math.PI*2);x.fill();
+        x.strokeStyle="#ffd166";x.lineWidth=10;
+        x.save();x.translate(M+CW/2,top+190);x.rotate(-.3);
+        x.beginPath();x.ellipse(0,0,150,48,0,0,Math.PI*2);x.stroke();x.restore();
+      }else{
+        x.fillStyle="#ffd166";x.beginPath();x.arc(M+CW-100,top+76,44,0,Math.PI*2);x.fill();
+        x.fillStyle="#ffffff";
+        x.beginPath();x.ellipse(M+130,top+80,86,30,0,0,Math.PI*2);x.fill();
+        x.beginPath();x.ellipse(M+300,top+58,64,24,0,0,Math.PI*2);x.fill();
+        x.fillStyle="#58b368";
+        x.beginPath();x.moveTo(M,top+h);x.quadraticCurveTo(M+CW*.3,top+h-130,M+CW*.55,top+h-60);
+        x.quadraticCurveTo(M+CW*.8,top+h-120,M+CW,top+h-50);x.lineTo(M+CW,top+h);x.closePath();x.fill();
+        drawCoverMotif(x,motif==="buku"?"buku":motif,M+CW/2,top+190,.95,
+          {accent:pal.b,a:pal.a,b:pal.band,text:"#ffffff"});
+      }
+      x.fillStyle="rgba(14,34,51,.92)";x.fillRect(M+14,top+h-58,CW-28,44);
+      x.fillStyle=pal.b;x.fillRect(M+14,top+h-58,7,44);
+      x.font="800 13px 'Plus Jakarta Sans',sans-serif";x.fillStyle=pal.b;x.textAlign="left";
+      x.fillText((bd.chapterWord+" "+(i+1)).toUpperCase(),M+36,top+h-36);
+      x.font="700 17px 'Plus Jakarta Sans',sans-serif";x.fillStyle="#ffffff";
+      var pt=cleanField((state.outline[i]||{}).title||"");
+      if(pt.length>52)pt=pt.slice(0,51);
+      x.fillText(pt,M+36,top+h-14);
+    }
+    cur.y=top+h+10;
+    textBlock(illusCaption(i),"700 13.5px 'Plus Jakarta Sans',sans-serif",13.5,20,"#5d6d7a",
+      {center:true,spaceAfter:16});
+  }
+  /* Halaman judul */
+  newPage("title");
+  cur.y=PH*0.20;
+  var genre=bd.genres[state.genre]||"";
+  if(genre)textBlock(genre.toUpperCase(),"800 15px 'Plus Jakarta Sans',sans-serif",15,24,pal.a,{center:true,spaceAfter:10});
+  rule(92,pal.b);
+  textBlock(cleanField(state.title),"800 46px 'Playfair Display',Georgia,serif",46,58,pal.band,{center:true,spaceAfter:14});
+  if(state.subtitle)textBlock(cleanField(state.subtitle),"italic 400 21px Lora,Georgia,serif",21,32,"#5d6d7a",{center:true});
+  cur.y=PH*0.74;
+  if(state.author)textBlock(cleanField(state.author).toUpperCase(),"800 18px 'Plus Jakarta Sans',sans-serif",18,28,pal.band,{center:true});
+  textBlock(String(bookYear()),"600 15px 'Plus Jakarta Sans',sans-serif",15,24,"#8a97a3",{center:true});
+  /* Daftar isi (diisi setelah paginasi diketahui) */
+  var tocPage=newPage("toc");
+  /* Pendahuluan */
+  newPage("intro");
+  cur.y=TOP+30;
+  textBlock(introWord(),"800 36px 'Playfair Display',Georgia,serif",36,46,pal.band,{center:true,spaceAfter:6});
+  rule(64,pal.b);cur.y+=14;
+  introParagraphs().forEach(function(par,pi){
+    textBlock(par,pi===0?"400 19px Lora,Georgia,serif":"400 17.5px Lora,Georgia,serif",
+      pi===0?19:17.5,30,"#22303c",{spaceAfter:16});
+  });
+  /* Bab */
+  for(var i=0;i<state.outline.length;i++){
+    prog(52+Math.round(34*(i+1)/Math.max(1,state.outline.length)),
+      (en?"Rendering chapter ":"Merender bab ")+(i+1)+" / "+state.outline.length+"...");
+    await paintFrame();
+    newPage("ch"+(i+1));
+    cur.y=TOP+16;
+    textBlock((bd.chapterWord+" "+(i+1)).toUpperCase(),"800 15px 'Plus Jakarta Sans',sans-serif",15,24,pal.a,{center:true,spaceAfter:8});
+    textBlock(cleanField(state.outline[i].title),"800 36px 'Playfair Display',Georgia,serif",36,46,pal.band,{center:true,spaceAfter:6});
+    rule(64,pal.b);cur.y+=10;
+    var txt=cleanWriting(state.contents[i]||"");
+    var blocks=txt.split(/\n\s*\n/).map(function(b){return b.trim();}).filter(Boolean);
+    if(!blocks.length)blocks=[bd.emptyChap];
+    var hasQuote=blocks.some(function(b){var bk=blockKind(b);return bk&&bk.kind==="quote";});
+    if(!hasQuote)blocks.splice(Math.min(1,blocks.length),0,(en?"Quote: ":"Kutipan: ")+keySentence(i));
+    if(resolvedIllusStyle(i)!=="tanpa"){
+      var pos=state.illusPos||"awal",at=0;
+      if(pos==="setelah1")at=Math.min(1,blocks.length);
+      else if(pos==="tengah")at=Math.floor(blocks.length/2);
+      else if(pos==="akhir")at=blocks.length;
+      blocks.splice(at,0,"__ILLUS__");
+    }
+    var firstPara=true;
+    for(var bi=0;bi<blocks.length;bi++){
+      var block=blocks[bi];
+      if(block==="__ILLUS__"){await illustration(i);continue;}
+      var feat=parseFeature(block);
+      if(feat){
+        if(feat.kind==="chart")chart(feat);
+        else box2(feat.title,feat.lines.join("\n"),feat.kind==="scene"?"#fbf6ec":pal.q,
+          feat.kind==="scene"?"#d9a441":pal.a,false);
+        continue;
+      }
+      var bk=blockKind(block);
+      if(bk&&bk.kind==="sub"){
+        ensure(52);cur.y+=10;
+        var sx=cur.ctx;sx.fillStyle=pal.b;sx.fillRect(M-12,cur.y,6,34);
+        textBlock(bk.text,"700 22px 'Playfair Display',Georgia,serif",22,30,pal.band,{indent:14,spaceAfter:10});
+        continue;
+      }
+      if(bk&&bk.kind==="quote"){
+        box2("","\u201C"+bk.text.replace(/^[“"]|[”"]$/g,"")+( /[.!?]$/.test(bk.text)?"":".")+"\u201D",
+          pal.q,pal.a,true);
+        continue;
+      }
+      if(bk&&bk.kind==="note"){box2(bd.noteLabel,bk.text,pal.n,pal.b,false);continue;}
+      var lines=block.split("\n").map(function(l){return l.trim();}).filter(Boolean);
+      var itemRe=/^(\d+)[.)]\s+/;
+      if(lines.some(function(l){return itemRe.test(l);})){
+        if(!itemRe.test(lines[0]))
+          textBlock(lines[0],"400 17.5px Lora,Georgia,serif",17.5,29,"#22303c",{spaceAfter:8});
+        lines.filter(function(l){return itemRe.test(l);}).forEach(function(l,li){
+          textBlock((li+1)+".  "+l.replace(itemRe,""),"400 17px Lora,Georgia,serif",17,28,"#22303c",
+            {indent:26,spaceAfter:4});
+        });
+        cur.y+=12;
+        continue;
+      }
+      textBlock(block.replace(/\n/g," "),
+        firstPara?"400 19px Lora,Georgia,serif":"400 17.5px Lora,Georgia,serif",
+        firstPara?19:17.5,30,"#22303c",{spaceAfter:16});
+      firstPara=false;
+    }
+  }
+  /* Isi daftar isi dengan nomor sebenarnya */
+  (function(){
+    var x=tocPage.ctx;cur=tocPage;cur.y=TOP+30;
+    textBlock(bd.toc,"800 36px 'Playfair Display',Georgia,serif",36,46,pal.band,{center:true,spaceAfter:6});
+    rule(64,pal.b);cur.y+=22;
+    function tocRow(label,num,bold){
+      var y=cur.y+18;
+      x.font=(bold?"800 ":"600 ")+"17px 'Plus Jakarta Sans',sans-serif";
+      x.fillStyle=bold?pal.band:"#22303c";x.textAlign="left";
+      var name=label;
+      while(x.measureText(name).width>CW-90&&name.length>8)name=name.slice(0,-2);
+      x.fillText(name,M+6,y);
+      var nw=x.measureText(name).width;
+      x.fillStyle="#b9c6cf";
+      var dots="";while(x.measureText(dots).width<CW-nw-76)dots+=".";
+      x.fillText(dots,M+14+nw,y);
+      x.fillStyle=bold?pal.band:"#22303c";x.textAlign="right";
+      x.fillText(String(num||""),PW-M-4,y);
+      cur.y+=36;
+    }
+    tocRow(introWord(),starts.intro,true);
+    state.outline.forEach(function(ol,i){tocRow((i+1)+".  "+cleanField(ol.title),starts["ch"+(i+1)],false);});
+  })();
+  /* Nomor halaman */
+  pages.forEach(function(pg,idx){
+    var x=pg.ctx;x.font="700 13px 'Plus Jakarta Sans',sans-serif";
+    x.fillStyle="#8a97a3";x.textAlign="center";
+    x.fillText(String(idx+2),PW/2,PH-38);
+  });
+  /* Cover utuh satu halaman */
+  var coverPage=document.createElement("canvas");
+  coverPage.width=PW*SCALE;coverPage.height=PH*SCALE;
+  var cctx=coverPage.getContext("2d");
+  cctx.fillStyle="#102636";cctx.fillRect(0,0,coverPage.width,coverPage.height);
+  var coverEl=coverCanvasEl(),cw=coverPage.height*2/3;
+  cctx.drawImage(coverEl,(coverPage.width-cw)/2,0,cw,coverPage.height);
+  prog(90,en?"Assembling the PDF file...":"Menyusun file PDF...");
+  var all=[coverPage].concat(pages.map(function(p){return p.canvas;}));
+  var blobs=[];
+  for(var ci=0;ci<all.length;ci++){
+    var blob=await new Promise(function(res){all[ci].toBlob(res,"image/jpeg",0.92);});
+    if(!blob)throw new Error("canvas toBlob gagal");
+    blobs.push(blob);
+  }
+  return await assembleImagePDF(blobs,PTW,PTH,PW*SCALE,PH*SCALE);
+}
 async function buildPDF(onProgress){
+  try{
+    return await buildPDFCanvas(onProgress);
+  }catch(err){
+    if(window.console)console.warn("PDF kanvas gagal, memakai cara lama:",err);
+    return buildPDFLegacy();
+  }
+}
+async function buildPDFPreviewOld(onProgress){
   syncFormToState();
   var en=state.uiLang==="en";
   function prog(pct,msg){if(onProgress)onProgress(pct,msg);}
@@ -3029,6 +3444,13 @@ function buildPDFLegacy(){
   s+=rect(PW/2-36,118,72,3,hexRGB(th.accent));
   if(state.author)s+=textCmd(cleanField(state.author).toUpperCase(),0,88,"F3",13,hexRGB(th.text),true);
   s+=textCmd("M E R D E K A   S I N A U",0,56,"F3",9,hexRGB(th.text),true);
+  try{
+    var covData=coverCanvasEl().toDataURL("image/jpeg",0.92);
+    var covW=PH*2/3;
+    s=rect(0,0,PW,PH,"0.06 0.15 0.22")+
+      "q "+covW.toFixed(1)+" 0 0 "+PH+" "+((PW-covW)/2).toFixed(1)+" 0 cm /ImCover Do Q\n";
+    streams.coverData=covData;
+  }catch(e){}
   streams.push(s);
   /* Halaman judul */
   var ts=rect(0,0,PW,PH,"1 0.992 0.968");
@@ -3049,7 +3471,7 @@ function buildPDFLegacy(){
   function add(text,font,size,leading,opt){
     opt=opt||{};lines.push({text:text,font:font||"F1",size:size||11.5,leading:leading||17,
       center:!!opt.center,color:opt.color||"0.13 0.19 0.24",bg:opt.bg||null,bar:opt.bar||null,
-      indent:opt.indent||0,space:opt.space||0,brk:!!opt.brk,chart:opt.chart||null,
+      indent:opt.indent||0,space:opt.space||0,brk:!!opt.brk,chart:opt.chart||null,mark:opt.mark||null,
       illus:(opt.illus==null?null:opt.illus),qstyle:opt.qstyle||null,centerText:!!opt.center});}
   function addWrapped(text,font,size,leading,opt){
     opt=opt||{};
@@ -3089,13 +3511,8 @@ function buildPDFLegacy(){
   addWrapped(tocLine(introWord(),pdfMap.intro),"F2",12,22,{indent:8,color:hexRGB(pal.band)});
   state.outline.forEach(function(ol,i){
     addWrapped(tocLine((i+1)+".  "+cleanField(ol.title),pdfMap.chapters[i]),"F1",12,22,{indent:8});});
-  if(state.criteria&&state.criteria.length){
-    add("", "F1",11,12);
-    addBox(state.bookLang==="en"?"Book criteria":"Kriteria buku",
-      state.criteria.map(function(k){return disciplineLabel(k);}),pal.q,pal.a);
-  }
   add("", "F1",11,1,{brk:true});
-  add(introWord(),"F2",23,30,{center:true,color:hexRGB(pal.band)});
+  add(introWord(),"F2",23,30,{center:true,color:hexRGB(pal.band),mark:"intro"});
   add("", "F1",11,16);
   introParagraphs().forEach(function(par){
     addWrapped(par,"F1",11.5,17.5,{});
@@ -3103,7 +3520,7 @@ function buildPDFLegacy(){
   });
   state.outline.forEach(function(ol,i){
     add("", "F1",11,1,{brk:true});
-    add((bd.chapterWord+" "+(i+1)).toUpperCase(),"F3",10.5,17,{center:true,color:hexRGB(pal.a)});
+    add((bd.chapterWord+" "+(i+1)).toUpperCase(),"F3",10.5,17,{center:true,color:hexRGB(pal.a),mark:"ch"+i});
     wrapText(cleanField(ol.title),30).forEach(function(ln){
       add(ln,"F2",23,29,{center:true,color:hexRGB(pal.band)});});
     add("", "F1",11,14);
@@ -3144,10 +3561,25 @@ function buildPDFLegacy(){
       add("", "F1",11,7);
     });
   });
+  /* Nomor daftar isi dari paginasi sebenarnya */
+  (function(){
+    var simY=PH-64,simPage=3,starts={};
+    lines.forEach(function(ln){
+      if(ln.brk){simPage++;simY=PH-64;return;}
+      var need=ln.leading+(ln.space||0);
+      if(simY-need<58){simPage++;simY=PH-64;}
+      simY-=need;
+      if(ln.mark&&!(ln.mark in starts))starts[ln.mark]=simPage;
+    });
+    if(lines[2]&&starts.intro)lines[2].text=tocLine(introWord(),starts.intro);
+    state.outline.forEach(function(ol,i){
+      if(lines[3+i]&&starts["ch"+i])lines[3+i].text=tocLine((i+1)+".  "+cleanField(ol.title),starts["ch"+i]);
+    });
+  })();
   var page="",yy=PH-64,pageNo=3;
   function flush(){
     page+=textCmd(String(pageNo),0,36,"F3",9,"0.45 0.52 0.58",true);
-    page+=textCmd(state.paper,0,36,"F3",8,"0.45 0.52 0.58",false);
+    page+=textCmd(state.paper,M,36,"F3",8,"0.45 0.52 0.58",false);
     streams.push(page);page="";yy=PH-64;pageNo++;
   }
   function drawChart(f){
@@ -3274,7 +3706,7 @@ function buildPDFLegacy(){
     yy-=need;
     if(ln.chart){page+=drawChart(ln.chart);return;}
     if(ln.illus!=null){page+=drawIllustrationPDF(ln.illus);return;}
-    if(ln.bg)page+=rect(M-10,yy-5,PW-2*M+20,ln.leading+7,hexRGB(ln.bg));
+    if(ln.bg)page+=rect(M-10,yy-4,PW-2*M+20,ln.leading+1,hexRGB(ln.bg));
     if(ln.qstyle==="putus"){
       page+=pdfLine(M-10,yy-5,M-10,yy+ln.leading+2,hexRGB(pal.a),2,true);
       page+=pdfLine(PW-M+10,yy-5,PW-M+10,yy+ln.leading+2,hexRGB(pal.a),2,true);
@@ -3303,8 +3735,16 @@ function buildPDFLegacy(){
       " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+bin.length+
       " >>\nstream\n"+bin+"\nendstream";
   });
+  if(streams.coverData){
+    var cb64=streams.coverData.split(",")[1]||"",cbin=atob(cb64);
+    var coverObjId=nextObjectId++;
+    objects[coverObjId]="<< /Type /XObject /Subtype /Image /Width 1600 /Height 2400 "+
+      "/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+cbin.length+
+      " >>\nstream\n"+cbin+"\nendstream";
+    imageObjects.cover=coverObjId;
+  }
   var xobjects=Object.keys(imageObjects).map(function(i){
-    return "/Im"+i+" "+imageObjects[i]+" 0 R";}).join(" ");
+    return (i==="cover"?"/ImCover ":"/Im"+i)+" "+imageObjects[i]+" 0 R";}).join(" ");
   streams.forEach(function(stream,i){
     var pageId=6+i*2,contentId=7+i*2;
     objects[pageId]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW+" "+PH+"] "+
