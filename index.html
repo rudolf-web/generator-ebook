@@ -337,6 +337,7 @@ aside{background:linear-gradient(180deg,#102636,#0d2b33)}
   .app{display:block} main{padding:0} .card{border:0;box-shadow:none}
   .book{box-shadow:none;border:0;max-width:none}
 }
+.book .ref-list p,.ref-list p{padding-left:2em;text-indent:-2em;text-align:left;margin:0 0 10px;line-height:1.65}
 </style>
 </head>
 <body>
@@ -363,6 +364,9 @@ aside{background:linear-gradient(180deg,#102636,#0d2b33)}
     <label for="fSynopsis"><span data-t="lSynopsis">Cerita singkat / ide utama</span><br>
       <span class="hint" data-t="synHint">Tulis 2-5 kalimat: tentang apa, siapa tokoh/pembacanya, dan pesan utamanya.</span></label>
     <textarea id="fSynopsis" rows="5"></textarea>
+    <label for="fSources"><span>Sumber rujukan sendiri (boleh kosong)</span><br>
+      <span class="hint">Satu sumber per baris, gaya APA. Contoh: Bybee, R. W. (2013). The case for STEM education. NSTA Press. Sumber ini masuk rujukan bab dan daftar pustaka.</span></label>
+    <textarea id="fSources" rows="3" placeholder="Penulis (Tahun). Judul. Penerbit."></textarea>
 
     <label data-t="lChapters">Jumlah bab (5-15)</label>
     <div class="chapctl">
@@ -408,15 +412,6 @@ aside{background:linear-gradient(180deg,#102636,#0d2b33)}
     <select id="fIllusStyle"></select>
     <label for="fIllusPos" data-t="lIllusPos">Posisi ilustrasi bab</label>
     <select id="fIllusPos"></select>
-    <label data-t="lCriteria">Bidang buku</label>
-    <div class="criteria-box">
-      <p class="detected" id="detectedBox"></p>
-      <details class="criteria-details">
-        <summary data-t="criteriaChange">Ubah bidang (boleh dilewati)</summary>
-        <div class="criteria-grid" id="criteriaGrid"></div>
-        <p class="criteria-note" data-t="criteriaNote">Tidak perlu diubah. Bidang dipilih otomatis dari judul dan cerita singkat.</p>
-      </details>
-    </div>
     <div id="fictionModeWrap" class="hidden">
       <label data-t="lFictionMode">Bahasa cerita fiksi</label>
       <div class="seg" id="fictionModeSeg"></div>
@@ -457,7 +452,7 @@ id:{brandTitle:"Studio E-Book",brandSub:"Dari ide menjadi buku siap terbit",
 lTitle:"Judul buku",lSubtitle:"Subjudul",optional:"(boleh kosong)",lAuthor:"Nama penulis",
 lSynopsis:"Cerita singkat / ide utama",synHint:"Tulis 2-5 kalimat: tentang apa, siapa tokoh/pembacanya, dan pesan utamanya.",
 lChapters:"Jumlah bab (5-15)",lStyle:"Gaya bahasa",lPurpose:"Tujuan buku",lGenre:"Kategori",
-lAudience:"Target pembaca",lBookLang:"Bahasa isi buku",lLength:"Panjang tiap bab",lPaper:"Ukuran kertas",lInnerStyle:"Gaya isi buku",lQuoteStyle:"Gaya blok kutipan tiap bab",lIllusStyle:"Ilustrasi tiap bab",lIllusPos:"Posisi ilustrasi bab",lCriteria:"Bidang buku",criteriaChange:"Ubah bidang (boleh dilewati)",lFictionMode:"Bahasa cerita fiksi",criteriaNote:"Tidak perlu diubah. Bidang dipilih otomatis dari judul dan cerita singkat.",detectedLabel:"Bidang terpilih otomatis",detectedNone:"Tulis judul dan cerita singkat. Bidang buku akan dipilih otomatis.",
+lAudience:"Target pembaca",lBookLang:"Bahasa isi buku",lLength:"Panjang tiap bab",lPaper:"Ukuran kertas",lInnerStyle:"Gaya isi buku",lQuoteStyle:"Gaya blok kutipan tiap bab",lIllusStyle:"Ilustrasi tiap bab",lIllusPos:"Posisi ilustrasi bab",lFictionMode:"Bahasa cerita fiksi",
 sideNote:"Alur kerja: isi ide, buat outline, sunting outline, tulis isi bab, desain cover, ekspor PDF, Word, atau EPUB.",
 steps:["Ide","Outline","Isi Bab","Cover","Ekspor"],tabs:["Outline","Isi Bab","Cover","Pratinjau & Ekspor"],
 btnOutline:"Buat Outline",btnExample:"Isi Contoh Buku",btnClear:"Mulai Buku Baru",
@@ -505,7 +500,7 @@ en:{brandTitle:"E-Book Studio",brandSub:"From an idea to a publish-ready book",
 lTitle:"Book title",lSubtitle:"Subtitle",optional:"(optional)",lAuthor:"Author name",
 lSynopsis:"Short story / main idea",synHint:"Write 2-5 sentences: what it is about, who it is for, and its core message.",
 lChapters:"Number of chapters (5-15)",lStyle:"Writing style",lPurpose:"Book purpose",lGenre:"Category",
-lAudience:"Target readers",lBookLang:"Book language",lLength:"Chapter length",lPaper:"Paper size",lInnerStyle:"Book interior style",lQuoteStyle:"Chapter quote-block style",lIllusStyle:"Illustration in every chapter",lIllusPos:"Chapter illustration position",lCriteria:"Book field",criteriaChange:"Change field (optional)",lFictionMode:"Fiction story language",criteriaNote:"No need to change this. The field is chosen automatically from the title and short story.",detectedLabel:"Field chosen automatically",detectedNone:"Write the title and short story. The book field will be chosen automatically.",
+lAudience:"Target readers",lBookLang:"Book language",lLength:"Chapter length",lPaper:"Paper size",lInnerStyle:"Book interior style",lQuoteStyle:"Chapter quote-block style",lIllusStyle:"Illustration in every chapter",lIllusPos:"Chapter illustration position",lFictionMode:"Fiction story language",
 sideNote:"Workflow: enter your idea, generate the outline, edit it, write the chapters, design the cover, export to PDF, Word, or EPUB.",
 steps:["Idea","Outline","Chapters","Cover","Export"],tabs:["Outline","Chapters","Cover","Preview & Export"],
 btnOutline:"Generate Outline",btnExample:"Load Example Book",btnClear:"Start a New Book",
@@ -576,7 +571,7 @@ santai:{open:["Pernahkah Anda membayangkan","Mari kita mulai dari hal yang palin
 reflect:["Kalau dipikir-pikir, pelajaran terbesarnya justru sederhana.","Di sinilah letak serunya: hal besar sering lahir dari langkah kecil yang konsisten.","Tidak perlu menunggu sempurna untuk memulai; yang penting berani mencoba lalu memperbaiki."],
 close:["Jadi, pegang satu hal dari bab ini dan praktikkan hari ini juga.","Bab berikutnya akan membawa kita selangkah lebih jauh. Siap?"]},
 formal:{open:["Pembahasan pada bab ini berangkat dari satu pertanyaan mendasar:","Secara konseptual, topik ini menuntut pemahaman yang sistematis.","Bab ini menguraikan secara bertahap"],
-reflect:["Dengan demikian, dapat disimpulkan bahwa pemahaman yang utuh lahir dari keterkaitan antarkonsep.","Temuan ini menegaskan pentingnya landasan yang kokoh sebelum melangkah ke tahap berikutnya.","Analisis di atas menunjukkan bahwa proses yang terstruktur menghasilkan capaian yang terukur."],
+reflect:["Dengan demikian, dapat disimpulkan bahwa pemahaman yang utuh lahir dari keterkaitan antarkonsep.","Temuan ini menegaskan pentingnya landasan yang kokoh sebelum melangkah ke tahap berikutnya.","Analisis di atas menunjukkan bahwa proses yang terstruktur menghasilkan capaian yang terukur.","Kesimpulan yang dapat dipertahankan adalah kesimpulan yang sebanding dengan bukti yang tersedia.","Perbedaan antara dugaan dan temuan harus dinyatakan secara terbuka agar pembaca tidak tersesat.","Uraian ini menunjukkan bahwa konteks menentukan cara suatu konsep diterapkan.","Penilaian yang adil memerlukan kriteria yang dinyatakan sebelum hasil dinilai.","Keterbatasan pembahasan perlu diakui agar kesimpulan tidak melampaui bukti."],
 close:["Ringkasan bab ini menjadi pijakan bagi pembahasan selanjutnya.","Pembaca diharapkan mencatat poin-poin kunci sebelum melanjutkan ke bab berikutnya."]},
 sastra:{open:["Ada pagi yang tidak pernah benar-benar pergi dari ingatan.","Seperti sungai yang menemukan jalannya sendiri,","Di antara riuh dunia, ada sunyi yang mengajarkan banyak hal."],
 reflect:["Barangkali hidup memang begitu: yang paling berharga tumbuh perlahan, tanpa suara.","Setiap perjalanan meninggalkan jejak, dan setiap jejak menyimpan cerita.","Kita tidak selalu memilih angin, tetapi kita selalu bisa mengatur layar."],
@@ -618,8 +613,8 @@ close:["Carry the calm of this chapter into your day.","Continue reading with an
 };
 var GENERIC={
 id:{
-voice:["Hal ini berkaitan erat dengan gagasan utama buku ini.","Banyak orang melewatkan bagian ini, padahal justru di sinilah kuncinya.","Jika diperhatikan lebih dekat, polanya mulai terlihat jelas.","Pengalaman di lapangan menunjukkan hal yang sama berulang kali.","Tidak ada jalan pintas, tetapi ada jalan yang benar dan terbukti.","Semakin dipahami, semakin terasa masuk akal.","Bagian ini menjadi jembatan penting menuju pembahasan berikutnya.","Kuncinya bukan pada seberapa cepat, melainkan seberapa tepat arahnya."],
-example:["Ambil contoh sederhana dari kehidupan sehari-hari.","Bayangkan situasi nyata yang mungkin pernah Anda alami.","Coba perhatikan kejadian di sekitar kita.","Sebagai gambaran, pikirkan pengalaman berikut ini."],
+voice:["Hal ini berkaitan erat dengan gagasan utama buku ini.","Banyak orang melewatkan bagian ini, padahal justru di sinilah kuncinya.","Jika diperhatikan lebih dekat, polanya mulai terlihat jelas.","Pengalaman di lapangan menunjukkan hal yang sama berulang kali.","Tidak ada jalan pintas, tetapi ada jalan yang benar dan terbukti.","Semakin dipahami, semakin terasa masuk akal.","Bagian ini menjadi jembatan penting menuju pembahasan berikutnya.","Kuncinya bukan pada seberapa cepat, melainkan seberapa tepat arahnya.","Uraian yang baik membedakan hal yang diketahui, hal yang diduga, dan hal yang masih perlu dibuktikan.","Contoh yang tepat membuat konsep abstrak menjadi dapat diamati dan dinilai.","Setiap langkah perlu alasan; tanpa alasan, kegiatan mudah berubah menjadi sekadar mengikuti petunjuk.","Pembaca diajak menilai bukti, bukan hanya menerima kesimpulan.","Hubungan sebab dan akibat harus ditunjukkan, bukan sekadar dinyatakan.","Perbedaan kecil dalam keadaan awal dapat menghasilkan perbedaan besar pada hasil akhir.","Istilah yang sama harus dipakai dengan makna yang sama sepanjang pembahasan."],
+example:["Ambil contoh sederhana dari kehidupan sehari-hari.","Bayangkan situasi nyata yang mungkin pernah Anda alami.","Coba perhatikan kejadian di sekitar kita.","Sebagai gambaran, pikirkan pengalaman berikut ini.","Perhatikan keadaan di kelas, rumah, atau lingkungan sekolah.","Mulailah dari benda dan peristiwa yang dapat diamati langsung.","Gunakan pengalaman pembaca sebagai pintu masuk pembahasan.","Satu kejadian kecil dapat membuka pertanyaan yang besar."],
 bridge:["Setelah memahami bagian ini, kita siap melangkah lebih jauh.","Simpan pemahaman ini baik-baik; ia akan sangat berguna nanti.","Dengan bekal ini, bab berikutnya akan terasa jauh lebih mudah.","Perjalanan kita belum selesai, dan bagian terbaiknya masih di depan."],
 listHead:["Hal-hal penting yang perlu diingat:","Langkah-langkah yang bisa langsung dicoba:","Poin kunci bab ini:"],
 subHeads:["Mengapa Ini Penting","Melihat Lebih Dekat","Contoh dalam Kehidupan","Langkah Praktis","Refleksi dan Makna","Tantangan untuk Pembaca"]},
@@ -633,7 +628,7 @@ subHeads:["Why This Matters","A Closer Look","Examples in Daily Life","Practical
 
 /* ================= Keadaan / State ================= */
 var state={
-  uiLang:"id",bookLang:"id",title:"",subtitle:"",author:"",synopsis:"",
+  uiLang:"id",bookLang:"id",title:"",subtitle:"",author:"",synopsis:"",sources:"",
   chapters:8,style:"santai",purpose:"mengajar",genre:"pendidikan",audience:"",length:"sedang",
   outline:[],contents:[],seeds:[],tab:0,activeChapter:0,previewPage:0,previewMode:"gulir",
   paper:"A4",innerStyle:"elegan",quoteStyle:"kotak",illusStyle:"otomatis",illusPos:"awal",chapterIllus:[],criteria:[],detected:[],criteriaManual:false,fictionMode:"utuh",coverTheme:"samudra",coverPattern:"lingkaran",coverLayout:"tengah",coverStyle:"pixar",coverImage:null,coverSource:"canva",coverFullImage:null
@@ -805,6 +800,7 @@ function synopsisShort(max){var s=state.synopsis.trim().replace(/\s+/g," ");
 function syncFormToState(){
   state.title=$("fTitle").value.trim();state.subtitle=$("fSubtitle").value.trim();
   state.author=$("fAuthor").value.trim();state.synopsis=$("fSynopsis").value.trim();
+  var fs=$("fSources");if(fs)state.sources=fs.value.trim();
   state.chapters=parseInt($("fChapters").value,10)||8;
   state.style=$("fStyle").value;state.purpose=$("fPurpose").value;state.genre=$("fGenre").value;
   state.audience=$("fAudience").value.trim();
@@ -819,25 +815,212 @@ function validateIdea(){
 /* ================= Pembuatan outline / Outline generation ================= */
 function stageIndices(n){var idx=[],i,v;for(i=0;i<n;i++){v=Math.round(i*14/(n-1));if(idx.indexOf(v)<0)idx.push(v);}
   while(idx.length<n){for(i=0;i<15&&idx.length<n;i++)if(idx.indexOf(i)<0)idx.push(i);}return idx.sort(function(a,b){return a-b;});}
+/* ===== Rujukan ilmiah, daftar pustaka APA, dan alur buku biasa =====
+   Buku ilmiah: pengantar bab, landasan konsep bersitasi, uraian dan analisis,
+   contoh atau data, penerapan, ringkasan, lalu rujukan bab.
+   Nonfiksi: pembuka, uraian runtut, contoh, pelajaran, penutup, rujukan.
+   Fiksi: mengikuti alur cerita, tanpa rujukan ilmiah. */
+var REF_BANK={
+pendidikan:[
+ {a:"Anderson, L. W., & Krathwohl, D. R. (Eds.)",y:2001,t:"A taxonomy for learning, teaching, and assessing: A revision of Bloom taxonomy of educational objectives",p:"Longman",c:"Anderson dan Krathwohl",cp:"Anderson & Krathwohl"},
+ {a:"Dewey, J.",y:1938,t:"Experience and education",p:"Macmillan",c:"Dewey",cp:"Dewey"},
+ {a:"Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi Republik Indonesia",y:2022,t:"Panduan pembelajaran dan asesmen pendidikan anak usia dini, pendidikan dasar, dan menengah",p:"Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi",c:"Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi",cp:"Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi"},
+ {a:"Vygotsky, L. S.",y:1978,t:"Mind in society: The development of higher psychological processes",p:"Harvard University Press",c:"Vygotsky",cp:"Vygotsky"}],
+stem:[
+ {a:"Pusat Kurikulum dan Pembelajaran, Kementerian Pendidikan Dasar dan Menengah Republik Indonesia",y:2025,t:"Panduan pembelajaran STEM",p:"Kementerian Pendidikan Dasar dan Menengah Republik Indonesia",c:"Pusat Kurikulum dan Pembelajaran",cp:"Pusat Kurikulum dan Pembelajaran"},
+ {a:"Bybee, R. W.",y:2013,t:"The case for STEM education: Challenges and opportunities",p:"NSTA Press",c:"Bybee",cp:"Bybee"},
+ {a:"Capraro, R. M., Capraro, M. M., & Morgan, J. R. (Eds.)",y:2013,t:"STEM project-based learning: An integrated science, technology, engineering, and mathematics (STEM) approach",p:"Sense Publishers",c:"Capraro dan rekan-rekan",cp:"Capraro et al."},
+ {a:"Kelley, T. R., & Knowles, J. G.",y:2016,t:"A conceptual framework for integrated STEM education",p:"International Journal of STEM Education, 3, Article 11",c:"Kelley dan Knowles",cp:"Kelley & Knowles"},
+ {a:"National Research Council",y:2012,t:"A framework for K-12 science education: Practices, crosscutting concepts, and core ideas",p:"National Academies Press",c:"National Research Council",cp:"National Research Council"},
+ {a:"Sanders, M.",y:2009,t:"STEM, STEM education, STEMmania",p:"The Technology Teacher, 68(4), 20-26",c:"Sanders",cp:"Sanders"}],
+sains:[
+ {a:"National Research Council",y:2012,t:"A framework for K-12 science education: Practices, crosscutting concepts, and core ideas",p:"National Academies Press",c:"National Research Council",cp:"National Research Council"},
+ {a:"Bybee, R. W.",y:2013,t:"The case for STEM education: Challenges and opportunities",p:"NSTA Press",c:"Bybee",cp:"Bybee"},
+ {a:"Creswell, J. W., & Creswell, J. D.",y:2018,t:"Research design: Qualitative, quantitative, and mixed methods approaches (5th ed.)",p:"SAGE Publications",c:"Creswell dan Creswell",cp:"Creswell & Creswell"}],
+kimia:[
+ {a:"Brown, T. L., LeMay, H. E., Bursten, B. E., Murphy, C. J., & Woodward, P. M.",y:2018,t:"Chemistry: The central science (14th ed.)",p:"Pearson",c:"Brown dan rekan-rekan",cp:"Brown et al."},
+ {a:"Chang, R., & Goldsby, K. A.",y:2016,t:"Chemistry (12th ed.)",p:"McGraw-Hill Education",c:"Chang dan Goldsby",cp:"Chang & Goldsby"}],
+fisika:[
+ {a:"Halliday, D., Resnick, R., & Walker, J.",y:2014,t:"Fundamentals of physics (10th ed.)",p:"Wiley",c:"Halliday dan rekan-rekan",cp:"Halliday et al."},
+ {a:"Serway, R. A., & Jewett, J. W.",y:2014,t:"Physics for scientists and engineers with modern physics (9th ed.)",p:"Cengage Learning",c:"Serway dan Jewett",cp:"Serway & Jewett"}],
+biologi:[
+ {a:"Urry, L. A., Cain, M. L., Wasserman, S. A., Minorsky, P. V., & Orr, R. B.",y:2020,t:"Campbell biology (12th ed.)",p:"Pearson",c:"Urry dan rekan-rekan",cp:"Urry et al."},
+ {a:"Reece, J. B., Urry, L. A., Cain, M. L., Wasserman, S. A., Minorsky, P. V., & Jackson, R. B.",y:2014,t:"Campbell biology (10th ed.)",p:"Pearson",c:"Reece dan rekan-rekan",cp:"Reece et al."}],
+matematika:[
+ {a:"National Council of Teachers of Mathematics",y:2000,t:"Principles and standards for school mathematics",p:"National Council of Teachers of Mathematics",c:"National Council of Teachers of Mathematics",cp:"National Council of Teachers of Mathematics"},
+ {a:"Polya, G.",y:1945,t:"How to solve it: A new aspect of mathematical method",p:"Princeton University Press",c:"Polya",cp:"Polya"}],
+komputer:[
+ {a:"Microsoft",y:"n.d.",t:"Excel help and learning",p:"Microsoft Support. https://support.microsoft.com/excel",c:"Microsoft",cp:"Microsoft"},
+ {a:"Walkenbach, J.",y:2013,t:"Excel 2013 bible",p:"Wiley",c:"Walkenbach",cp:"Walkenbach"}],
+ekonomi:[
+ {a:"Mankiw, N. G.",y:2021,t:"Principles of economics (9th ed.)",p:"Cengage Learning",c:"Mankiw",cp:"Mankiw"},
+ {a:"Samuelson, P. A., & Nordhaus, W. D.",y:2010,t:"Economics (19th ed.)",p:"McGraw-Hill/Irwin",c:"Samuelson dan Nordhaus",cp:"Samuelson & Nordhaus"}],
+sejarah:[
+ {a:"Gottschalk, L.",y:1986,t:"Mengerti sejarah",p:"Penerbit Universitas Indonesia",c:"Gottschalk",cp:"Gottschalk"},
+ {a:"Kuntowijoyo",y:2013,t:"Pengantar ilmu sejarah",p:"Tiara Wacana",c:"Kuntowijoyo",cp:"Kuntowijoyo"}],
+geografi:[
+ {a:"de Blij, H. J., Muller, P. O., & Nijman, J.",y:2014,t:"Geography: Realms, regions, and concepts (16th ed.)",p:"Wiley",c:"de Blij dan rekan-rekan",cp:"de Blij et al."},
+ {a:"Tarbuck, E. J., Lutgens, F. K., & Tasa, D. G.",y:2017,t:"Earth science (14th ed.)",p:"Pearson",c:"Tarbuck dan rekan-rekan",cp:"Tarbuck et al."}],
+bahasa:[
+ {a:"Brown, H. D.",y:2007,t:"Principles of language learning and teaching (5th ed.)",p:"Pearson Longman",c:"Brown",cp:"Brown"},
+ {a:"Tarigan, H. G.",y:2008,t:"Menulis sebagai suatu keterampilan berbahasa",p:"Angkasa",c:"Tarigan",cp:"Tarigan"}],
+fiksi:[
+ {a:"Nurgiyantoro, B.",y:2018,t:"Teori pengkajian fiksi",p:"Gadjah Mada University Press",c:"Nurgiyantoro",cp:"Nurgiyantoro"},
+ {a:"Stanton, R.",y:1965,t:"An introduction to fiction",p:"Holt, Rinehart and Winston",c:"Stanton",cp:"Stanton"}],
+nonfiksi:[
+ {a:"American Psychological Association",y:2020,t:"Publication manual of the American Psychological Association (7th ed.)",p:"American Psychological Association",c:"American Psychological Association",cp:"American Psychological Association"},
+ {a:"Booth, W. C., Colomb, G. G., & Williams, J. M.",y:2008,t:"The craft of research (3rd ed.)",p:"University of Chicago Press",c:"Booth dan rekan-rekan",cp:"Booth et al."},
+ {a:"Creswell, J. W., & Creswell, J. D.",y:2018,t:"Research design: Qualitative, quantitative, and mixed methods approaches (5th ed.)",p:"SAGE Publications",c:"Creswell dan Creswell",cp:"Creswell & Creswell"}],
+kesehatan:[
+ {a:"Kementerian Kesehatan Republik Indonesia",y:2014,t:"Pedoman gizi seimbang",p:"Kementerian Kesehatan Republik Indonesia",c:"Kementerian Kesehatan Republik Indonesia",cp:"Kementerian Kesehatan Republik Indonesia"},
+ {a:"World Health Organization",y:2020,t:"WHO guidelines on physical activity and sedentary behaviour",p:"World Health Organization",c:"World Health Organization",cp:"World Health Organization"}],
+lingkungan:[
+ {a:"Miller, G. T., & Spoolman, S. E.",y:2019,t:"Environmental science (16th ed.)",p:"Cengage Learning",c:"Miller dan Spoolman",cp:"Miller & Spoolman"},
+ {a:"National Research Council",y:2012,t:"A framework for K-12 science education: Practices, crosscutting concepts, and core ideas",p:"National Academies Press",c:"National Research Council",cp:"National Research Council"}],
+teknologi:[
+ {a:"Norman, D. A.",y:2013,t:"The design of everyday things (Rev. and expanded ed.)",p:"Basic Books",c:"Norman",cp:"Norman"},
+ {a:"Rogers, Y., Sharp, H., & Preece, J.",y:2011,t:"Interaction design: Beyond human-computer interaction (3rd ed.)",p:"Wiley",c:"Rogers dan rekan-rekan",cp:"Rogers et al."}],
+seni:[
+ {a:"Feldman, E. B.",y:1994,t:"Practical art criticism",p:"Prentice Hall",c:"Feldman",cp:"Feldman"},
+ {a:"Soedarso Sp.",y:2006,t:"Trilogi seni: Penciptaan, eksistensi, dan kegunaan seni",p:"Badan Penerbit ISI Yogyakarta",c:"Soedarso",cp:"Soedarso"}],
+antropologi:[
+ {a:"Haviland, W. A., Prins, H. E. L., Walrath, D., & McBride, B.",y:2011,t:"Cultural anthropology: The human challenge (13th ed.)",p:"Wadsworth Cengage Learning",c:"Haviland dan rekan-rekan",cp:"Haviland et al."},
+ {a:"Koentjaraningrat",y:2009,t:"Pengantar ilmu antropologi (Ed. rev.)",p:"Rineka Cipta",c:"Koentjaraningrat",cp:"Koentjaraningrat"}],
+psikologi:[
+ {a:"Myers, D. G., & DeWall, C. N.",y:2018,t:"Psychology (12th ed.)",p:"Worth Publishers",c:"Myers dan DeWall",cp:"Myers & DeWall"},
+ {a:"Santrock, J. W.",y:2019,t:"Educational psychology (7th ed.)",p:"McGraw-Hill Education",c:"Santrock",cp:"Santrock"}],
+hukum:[
+ {a:"Asshiddiqie, J.",y:2006,t:"Pengantar ilmu hukum tata negara",p:"Sekretariat Jenderal dan Kepaniteraan Mahkamah Konstitusi Republik Indonesia",c:"Asshiddiqie",cp:"Asshiddiqie"},
+ {a:"Undang-Undang Dasar Negara Republik Indonesia Tahun 1945",y:1945,t:"Undang-Undang Dasar Negara Republik Indonesia Tahun 1945",p:"Republik Indonesia",c:"Undang-Undang Dasar Negara Republik Indonesia Tahun 1945",cp:"Undang-Undang Dasar Negara Republik Indonesia Tahun 1945"}],
+pertanian:[
+ {a:"Salisbury, F. B., & Ross, C. W.",y:1992,t:"Plant physiology (4th ed.)",p:"Wadsworth Publishing",c:"Salisbury dan Ross",cp:"Salisbury & Ross"},
+ {a:"Taiz, L., & Zeiger, E.",y:2010,t:"Plant physiology (5th ed.)",p:"Sinauer Associates",c:"Taiz dan Zeiger",cp:"Taiz & Zeiger"}],
+astronomi:[
+ {a:"Chaisson, E., & McMillan, S.",y:2017,t:"Astronomy today (9th ed.)",p:"Pearson",c:"Chaisson dan McMillan",cp:"Chaisson & McMillan"},
+ {a:"National Aeronautics and Space Administration",y:"n.d.",t:"NASA science",p:"National Aeronautics and Space Administration. https://science.nasa.gov",c:"National Aeronautics and Space Administration",cp:"National Aeronautics and Space Administration"}],
+bisnis:[
+ {a:"Drucker, P. F.",y:2007,t:"The practice of management",p:"Butterworth-Heinemann",c:"Drucker",cp:"Drucker"},
+ {a:"Kotler, P., & Keller, K. L.",y:2016,t:"Marketing management (15th ed.)",p:"Pearson",c:"Kotler dan Keller",cp:"Kotler & Keller"}],
+motivasi:[
+ {a:"Covey, S. R.",y:1989,t:"The 7 habits of highly effective people: Powerful lessons in personal change",p:"Simon & Schuster",c:"Covey",cp:"Covey"},
+ {a:"Dweck, C. S.",y:2006,t:"Mindset: The new psychology of success",p:"Random House",c:"Dweck",cp:"Dweck"}],
+anak:[
+ {a:"Montessori, M.",y:1912,t:"The Montessori method",p:"Frederick A. Stokes",c:"Montessori",cp:"Montessori"},
+ {a:"Vygotsky, L. S.",y:1978,t:"Mind in society: The development of higher psychological processes",p:"Harvard University Press",c:"Vygotsky",cp:"Vygotsky"}],
+religi:[
+ {a:"Booth, W. C., Colomb, G. G., & Williams, J. M.",y:2008,t:"The craft of research (3rd ed.)",p:"University of Chicago Press",c:"Booth dan rekan-rekan",cp:"Booth et al."}],
+olahraga:[
+ {a:"World Health Organization",y:2020,t:"WHO guidelines on physical activity and sedentary behaviour",p:"World Health Organization",c:"World Health Organization",cp:"World Health Organization"}]
+};
+function bookKind(){
+  var keys=(state.criteria&&state.criteria.length)?state.criteria:(state.detected||[]);
+  if(state.genre==="fiksi"||(state.purpose==="menghibur"&&keys.indexOf("fiksi")>=0))return "fiksi";
+  var sci=["sains","kimia","fisika","biologi","matematika","komputer","ekonomi","sejarah","geografi","bahasa","kesehatan","lingkungan","teknologi","antropologi","psikologi","hukum","pertanian","astronomi"];
+  if(state.style==="formal")return "ilmiah";
+  if(["motivasi","bisnis","dokumentasi"].indexOf(state.purpose)>=0)return "nonfiksi";
+  if(["motivasi","bisnis","anak","religi","seni","olahraga"].indexOf(state.genre)>=0&&state.purpose!=="mengajar")return "nonfiksi";
+  if(["pendidikan","sains","kimia","fisika","biologi","matematika","komputer","ekonomi","sejarah","geografi","bahasa","kesehatan","lingkungan","teknologi","antropologi","psikologi","hukum","pertanian","astronomi","nonfiksi"].indexOf(state.genre)>=0)return "ilmiah";
+  if(keys.some(function(k){return sci.indexOf(k)>=0;}))return "ilmiah";
+  if(state.purpose==="mengajar")return "ilmiah";
+  return "nonfiksi";
+}
+function refKeys(){
+  var keys=[],text=(state.title+" "+state.subtitle+" "+state.synopsis).toLowerCase();
+  function add(k){if(REF_BANK[k]&&keys.indexOf(k)<0)keys.push(k);}
+  if(/stem|perahu|rekayasa|engineering/.test(text))add("stem");
+  add(state.genre);
+  (state.criteria||[]).slice(0,2).forEach(add);
+  (state.detected||[]).slice(0,2).forEach(add);
+  if(state.purpose==="bisnis")add("bisnis");
+  if(state.purpose==="motivasi")add("motivasi");
+  if(state.genre==="pendidikan"||/stem/.test(text))add("pendidikan");
+  if(state.genre==="nonfiksi")add("nonfiksi");
+  if(!keys.length)add("nonfiksi");
+  return keys;
+}
+function userRefs(){
+  return String(state.sources||"").split(/\n+/).map(function(line){return line.trim();}).filter(Boolean).map(function(line){
+    var m=line.match(/^(.+?)\s*\((\d{4}|n\.d\.)\)\.\s*(.+)$/);
+    if(m)return {a:m[1].trim(),y:m[2],t:m[3].replace(/\.$/,""),p:"",raw:line,c:m[1].split(",")[0].trim(),cp:m[1].split(",")[0].trim()};
+    return {a:line.split(".")[0],y:"n.d.",t:line,p:"",raw:line,c:line.split(/[,.]/)[0].trim(),cp:line.split(/[,.]/)[0].trim()};
+  });
+}
+function chapterRefs(i){
+  if(bookKind()==="fiksi")return [];
+  var pool=[],seen={};
+  userRefs().forEach(function(r){var id=r.a+"|"+r.y+"|"+r.t;if(!seen[id]){seen[id]=1;pool.push(r);}});
+  refKeys().forEach(function(k){(REF_BANK[k]||[]).forEach(function(r){
+    var id=r.a+"|"+r.y+"|"+r.t;if(!seen[id]){seen[id]=1;pool.push(r);}});});
+  if(!pool.length)pool=REF_BANK.nonfiksi.slice();
+  var out=[],start=(i*2)%pool.length,want=Math.min(2,pool.length);
+  for(var j=0;j<want;j++)out.push(pool[(start+j)%pool.length]);
+  return out;
+}
+function apaEntry(r){return r.raw?r.raw:(r.a+" ("+r.y+"). "+r.t+". "+r.p+".");}
+function citeNarrative(r){return (state.bookLang==="en"?(r.cp||r.c):(r.c||r.cp))+" ("+r.y+")";}
+function citeParenthetical(r){return "("+(r.cp||r.c)+", "+r.y+")";}
+function bibliographyRefs(){
+  if(bookKind()==="fiksi")return [];
+  var seen={},out=[];
+  state.outline.forEach(function(_,i){chapterRefs(i).forEach(function(r){
+    var id=r.a+"|"+r.y+"|"+r.t;if(!seen[id]){seen[id]=1;out.push(r);}});});
+  return out.sort(function(x,y){return apaEntry(x).localeCompare(apaEntry(y));});
+}
+function bibliographyTitle(){return state.bookLang==="en"?"References":"Daftar Pustaka";}
+function bibliographyHTML(){
+  var refs=bibliographyRefs();if(!refs.length)return "";
+  return '<div class="ref-list">'+refs.map(function(r){
+    return '<p class="ref-entry">'+esc(apaEntry(r))+"</p>";}).join("")+"</div>";
+}
+function chapterRefBlock(i){
+  var refs=chapterRefs(i);if(!refs.length)return "";
+  return (state.bookLang==="en"?"Chapter references:\n":"Rujukan bab:\n")+
+    refs.map(apaEntry).join("\n");
+}
+/* Pilihan tanpa pengulangan dalam satu buku */
+var usedSentences={};
+function resetUsedSentences(){usedSentences={};}
+function pickUnique(r,arr){
+  if(!arr||!arr.length)return "";
+  var start=Math.floor(r()*arr.length);
+  for(var j=0;j<arr.length;j++){
+    var v=arr[(start+j)%arr.length],k=String(v).toLowerCase().slice(0,90);
+    if(!usedSentences[k]){usedSentences[k]=1;return v;}
+  }
+  return arr[start];
+}
+function usedKey(text){return String(text||"").trim().toLowerCase().split(/(?<=[.!?])\s+/)[0].slice(0,90);}
+function markUsed(text){
+  String(text||"").split(/(?<=[.!?])\s+/).forEach(function(s){
+    if(s.trim().length>25)usedSentences[usedKey(s)]=1;});
+}
+
 function summaryFor(i,n,stage,kw){
   var L=state.bookLang,aud=(state.audience||"").replace(/^usia sekolah$/i,"siswa sekolah dasar")||(L==="id"?"pembaca":"readers");
   var k=kw.length?kw[i%kw.length]:"";
-  var pos=i===0?"awal":(i===n-1?"akhir":"tengah");
-  if(L==="id"){
-    if(pos==="awal")return "Bab pembuka yang memperkenalkan gagasan utama buku ini: "+synopsisShort(150)+" Pembaca diajak memahami mengapa tema ini penting bagi "+aud+".";
-    if(pos==="akhir")return "Bab penutup yang merangkum seluruh perjalanan, menegaskan pesan utama, dan memberi langkah nyata berikutnya bagi "+aud+".";
-    var v=["Bab ini membahas "+stage.toLowerCase()+" dengan berangkat dari gagasan utama buku. Pembaca diajak memahami"+(k?" peran "+k:"")+" melalui contoh yang dekat dengan kehidupan sehari-hari, lalu berlatih secara bertahap.",
-      "Fokus bab ini adalah "+stage.toLowerCase()+". Melalui uraian yang runtut dan contoh nyata, "+aud+" diajak melihat kaitan"+(k?" "+k:"nya")+" dengan masalah yang mereka hadapi.",
-      "Pada bab ini, pembahasan bergerak ke "+stage.toLowerCase()+". Tantangan, pilihan, dan pelajaran penting diuraikan agar "+aud+" dapat menerapkannya dalam kehidupan mereka sendiri."];
-    return v[i%3];
+  if(typeof bookKind==="function"&&bookKind()==="fiksi"){
+    if(L==="en")return i===0?"The story opens by introducing the character, the setting, and the first disturbance that sets events in motion.":i===n-1?"The story closes by settling the consequences and revealing what the character has learned.":"The plot moves through "+stage.toLowerCase()+", where a choice raises the stakes and changes what the character can do next.";
+    return i===0?"Cerita dibuka dengan pengenalan tokoh, latar, dan gangguan pertama yang menggerakkan peristiwa.":i===n-1?"Cerita ditutup dengan penyelesaian akibat peristiwa dan pelajaran yang diperoleh tokoh.":"Alur bergerak melalui "+stage.toLowerCase()+", ketika pilihan tokoh menaikkan ketegangan dan mengubah langkah berikutnya.";
   }
-  if(pos==="awal")return "An opening chapter that introduces the book's main idea: "+synopsisShort(150)+" Readers are invited to see why this theme matters for "+aud+".";
-  if(pos==="akhir")return "A closing chapter that sums up the whole journey, reinforces the core message, and gives "+aud+" concrete next steps.";
-  var w=["This chapter explores "+stage.toLowerCase()+", building on the book's main idea. Readers discover"+(k?" the role of "+k:" it")+" through everyday examples and gradual practice.",
-    "The focus of this chapter is "+stage.toLowerCase()+". Through clear explanation and real examples, "+aud+" see how"+(k?" "+k:" it")+" connects to the problems they face.",
-    "In this chapter, the discussion moves to "+stage.toLowerCase()+". Challenges, choices, and key lessons are unpacked so "+aud+" can apply them in their own lives."];
-  return w[i%3];
+  if(L==="en"){
+    if(i===0)return "This opening chapter sets out the problem, the purpose of the book, and the route the discussion will follow for "+aud+".";
+    if(i===n-1)return "This closing chapter draws the threads together, states the main conclusions, and offers a realistic next step for "+aud+".";
+    var w=["This chapter defines "+stage.toLowerCase()+" and shows how it connects with the preceding discussion"+(k?", with attention to "+k:"")+".",
+      "The focus here is "+stage.toLowerCase()+": its working principles, a concrete example, and the mistakes to avoid.",
+      "This chapter examines "+stage.toLowerCase()+" through evidence and practice, then asks "+aud+" to apply it.",
+      "Here the discussion turns to "+stage.toLowerCase()+", weighing choices, limits, and consequences before reaching a conclusion."];
+    return w[i%w.length];
+  }
+  if(i===0)return "Bab pembuka ini merumuskan masalah, tujuan buku, dan arah pembahasan yang akan diikuti "+aud+".";
+  if(i===n-1)return "Bab penutup ini merangkai kembali seluruh pembahasan, menegaskan kesimpulan utama, dan menawarkan langkah lanjutan yang realistis bagi "+aud+".";
+  var v=["Bab ini menjelaskan pengertian "+stage.toLowerCase()+" serta kaitannya dengan pembahasan sebelumnya"+(k?", dengan perhatian khusus pada "+k:"")+".",
+    "Fokus bab ini adalah "+stage.toLowerCase()+": prinsip kerjanya, contoh konkretnya, dan kesalahan yang perlu dihindari.",
+    "Bab ini mengkaji "+stage.toLowerCase()+" melalui bukti dan praktik, kemudian mengajak "+aud+" menerapkannya.",
+    "Pembahasan bergerak ke "+stage.toLowerCase()+", menimbang pilihan, batasan, dan akibatnya sebelum menarik kesimpulan.",
+    "Bab ini memperdalam "+stage.toLowerCase()+" dengan uraian sebab dan akibat, contoh dari kehidupan nyata, dan latihan bertahap."];
+  return v[i%v.length];
 }
+
 function generateOutline(){
   if(!validateIdea())return false;
   applyDetection();
@@ -1060,7 +1243,10 @@ function chartBlock(d,i,r){
   return (state.bookLang==="en"?"Chart: ":"Grafik: ")+d.chart+"\n"+lines.join("\n")+
     "\n"+(state.bookLang==="en"?"Interpretation: The highest value is ":"Interpretasi: Nilai tertinggi terdapat pada ")+hi+
     (state.bookLang==="en"?". Compare each bar, look for the pattern, and explain what may cause the change.":
-    ". Bandingkan setiap batang, perhatikan polanya, lalu jelaskan kemungkinan penyebab perubahannya.");
+    [". Bandingkan setiap batang, perhatikan polanya, lalu jelaskan kemungkinan penyebab perubahannya.",
+     ". Jelaskan mengapa nilai itu lebih tinggi dan bukti apa yang mendukung penjelasan tersebut.",
+     ". Perhatikan perubahan dari batang pertama ke batang terakhir sebelum menarik kesimpulan.",
+     ". Tentukan apakah pola grafik menunjukkan kenaikan, penurunan, atau keadaan yang tetap."][i%4]);
 }
 function logicBlock(i){
   var types=[
@@ -1088,16 +1274,10 @@ function fictionBlocks(i,last){
   return out;
 }
 function nonfictionBlocks(i,last){
-  var out=[];
-  out.push("Fakta dan data:\nFakta utama: Pembahasan bab ini harus didukung data yang dapat diperiksa.\nPerbedaan fakta dan pendapat: Fakta dapat dibuktikan, sedangkan pendapat adalah pandangan seseorang.\nCara memeriksa: Bandingkan sumber, periksa tanggal, penulis, dan kesesuaian data.\nStruktur: Pendahuluan, isi yang runtut, contoh nyata, ringkasan, dan latihan atau refleksi.");
-  if(i===0||last){
-    out.push("Istilah penting:\nFakta: Hal yang benar-benar terjadi dan dapat dibuktikan.\nData: Keterangan atau angka yang menjadi dasar pembahasan.\nSumber: Asal informasi yang digunakan penulis.\nRujukan: Sumber yang dicantumkan agar pembaca dapat memeriksanya.\nGlosarium: Daftar istilah penting beserta artinya.");
-  }
-  if(last){
-    out.push("Rujukan:\nPenulis: Tulis nama penulis sumber yang benar-benar digunakan.\nTahun: Tulis tahun terbit sumber.\nJudul: Tulis judul buku, artikel, atau laman resmi.\nPenerbit atau lembaga: Tulis nama penerbit atau lembaga resmi.\nCatatan: Jangan mengarang nama penulis, tahun, atau judul. Periksa sumber asli sebelum buku diterbitkan.");
-  }
-  return out;
+  if(i!==0)return [];
+  return ["Fakta dan data:\nFakta utama: Klaim dalam buku ini perlu didukung data yang dapat diperiksa.\nPerbedaan fakta dan pendapat: Fakta dapat dibuktikan, sedangkan pendapat adalah pandangan seseorang.\nCara memeriksa: Bandingkan sumber, periksa penulis, tahun, dan kesesuaian data.\nAlur buku: Pendahuluan, uraian yang runtut, contoh nyata, ringkasan tiap bab, rujukan bab, dan daftar pustaka di akhir buku."];
 }
+
 function disciplineBlock(k,i,last,r){
   var d=DISCIPLINES[k];if(!d)return [];
   var out=[];
@@ -1119,15 +1299,23 @@ function criteriaBlocks(i,n,r){
   var keys=(state.criteria&&state.criteria.length)?state.criteria:state.detected;
   if(!keys||!keys.length)return [];
   var last=i===n-1,out=[];
-  var chosen=[];
-  keys.forEach(function(k,j){
-    if(j===0||last||i%Math.max(1,keys.length)===j%Math.max(1,keys.length))chosen.push(k);
-  });
-  chosen.slice(0,last?8:4).forEach(function(k){
-    if(k==="fiksi")out=out.concat(fictionBlocks(i,last));
-    else if(k==="nonfiksi")out=out.concat(nonfictionBlocks(i,last));
-    else out=out.concat(disciplineBlock(k,i,last,r));
-  });
+  var usable=keys.filter(function(k){return k!=="nonfiksi";});
+  if(keys.indexOf("fiksi")>=0&&bookKind()==="fiksi"){
+    return fictionBlocks(i,last);
+  }
+  if(usable.length){
+    var k=usable[i%usable.length];
+    var d=DISCIPLINES[k];
+    if(d){
+      var firstUse=usable.indexOf(k)===i%usable.length&&i<usable.length;
+      if(firstUse)out.push("Istilah penting:\n"+d.terms.map(function(x){return x[0]+": "+x[1];}).join("\n"));
+      if(k==="matematika")out.push(logicBlock(i));
+      else if(k==="komputer")out.push(excelBlock(i,last));
+      else if(k==="sejarah"&&i%2===0)out.push("Linimasa:\nTahap awal: Peristiwa bermula dan tokoh penting mulai berperan.\nTahap perkembangan: Konflik atau perubahan semakin jelas.\nTahap puncak: Peristiwa mencapai titik yang menentukan.\nTahap akhir: Dampak peristiwa dirasakan masyarakat.\nSumber: Bandingkan sumber primer dan sekunder sebelum menarik kesimpulan.");
+      else if(["sains","kimia","fisika","biologi","ekonomi","geografi","lingkungan","teknologi","pertanian","astronomi"].indexOf(k)>=0&&i%2===0)out.push(chartBlock(d,i,r));
+    }
+  }
+  if(i===0&&keys.indexOf("nonfiksi")>=0)out=out.concat(nonfictionBlocks(i,last));
   return out;
 }
 
@@ -1159,64 +1347,192 @@ function astroParas(i){
     /teleskop|jurnal/.test(title)?8:/bintang dan cahaya/.test(title)?1:0;
   return bank[pickIdx];
 }
+function chapterStage(i,n){
+  if(i===0)return "pembuka";
+  if(i===n-1)return "penutup";
+  var f=i/Math.max(1,n-1);
+  if(f<0.34)return "konsep";
+  if(f<0.67)return "uraian";
+  return "penerapan";
+}
 function genChapter(i,seed){
   var L=state.bookLang,ol=state.outline[i];if(!ol)return "";
   var n=state.outline.length,r=rng(hashStr(state.title+"|"+ol.title+"|"+seed+"|"+L));
   var sb=STYLE_BANK[L][state.style]||STYLE_BANK[L].santai,g=GENERIC[L];
   var kw=keywords(state.synopsis+" "+ol.title,L);
   var aud=(state.audience||"").replace(/^usia sekolah$/i,"siswa sekolah dasar")||(L==="id"?"pembaca":"readers");
-  var paras=[],target=state.length==="pendek"?6:(state.length==="panjang"?13:9);
-  var open=pick(r,sb.open);
-  function joinOpen(phrase){return open+" "+(/[.!?]$/.test(open)?cap(phrase):phrase);}
-  if(L==="id"){
-    paras.push(joinOpen(i===0?"buku ini berangkat dari satu gagasan sederhana yang dekat dengan kehidupan "+aud+"."
-            :"bab ini melanjutkan perjalanan kita menuju "+ol.title.toLowerCase()+".")+
-      " "+pick(r,g.voice)+" "+pick(r,g.voice));
-    paras.push(ol.summary+" "+purposeSentence(i));
-    paras.push(pick(r,g.example)+" "+(kw.length?"Perhatikan bagaimana "+kw[0]+" hadir dalam keseharian "+aud+", sering tanpa disadari. ":"")+
-      pick(r,g.voice)+" "+pick(r,g.voice));
+  var kind=bookKind(),stage=chapterStage(i,n),title=cleanField(ol.title);
+  var keys=(state.criteria&&state.criteria.length)?state.criteria:(state.detected||[]);
+  var discKeys=keys.filter(function(k){return DISCIPLINES[k]&&k!=="nonfiksi"&&k!=="fiksi";});
+  var discKey=discKeys.length?discKeys[i%discKeys.length]:state.genre;
+  var discFirst=i<Math.max(1,discKeys.length);
+  var disc=DISCIPLINES[discKey];
+  var refs=chapterRefs(i);
+  var paras=[],target=state.length==="pendek"?6:(state.length==="panjang"?12:9);
+  var isAstro=keys.indexOf("astronomi")>=0||(state.detected||[]).indexOf("astronomi")>=0;
+  function sub(id,en){paras.push("Subjudul: "+(L==="en"?en:id));}
+  function para(text){if(text&&paras.indexOf(text)<0){paras.push(text);markUsed(text);}}
+  if(kind==="fiksi"){
+    var phases=L==="en"
+      ?["The scene opens with a small disturbance that the main character cannot ignore. What looked ordinary in the morning has changed by noon, and a choice can no longer be postponed.",
+        "The problem grows. An early attempt fails, not because the character lacks courage, but because one important detail was overlooked. That failure forces a new plan and a difficult conversation.",
+        "Help arrives from an unexpected direction, yet it comes with a condition. The character must decide what to keep, what to release, and whom to trust.",
+        "At the turning point, the earlier clues come together. The character acts with what has been learned, and the result changes both the situation and the character.",
+        "In the closing movement, the consequences settle. Nothing returns exactly as before, but the character now carries a clearer understanding into the next day."]
+      :["Adegan dibuka oleh gangguan kecil yang tidak dapat diabaikan tokoh utama. Hal yang tampak biasa pada pagi hari berubah menjelang siang, dan sebuah pilihan tidak dapat lagi ditunda.",
+        "Masalah membesar. Usaha pertama gagal, bukan karena tokoh kekurangan keberanian, melainkan karena satu rincian penting terlewat. Kegagalan itu memaksa lahirnya rencana baru dan percakapan yang sulit.",
+        "Bantuan datang dari arah yang tidak terduga, tetapi bantuan itu disertai syarat. Tokoh harus memutuskan apa yang dipertahankan, apa yang dilepaskan, dan siapa yang dapat dipercaya.",
+        "Pada titik balik, petunjuk-petunjuk awal saling bertemu. Tokoh bertindak dengan bekal pelajaran yang telah diperoleh, dan hasilnya mengubah keadaan sekaligus dirinya.",
+        "Pada gerak penutup, akibat peristiwa mulai menetap. Keadaan tidak kembali persis seperti semula, tetapi tokoh kini membawa pemahaman yang lebih jernih ke hari berikutnya."];
+    para(pickUnique(r,sb.open)+" "+phases[Math.min(phases.length-1,Math.floor(i/Math.max(1,n)*phases.length))]);
+    para(ol.summary);
+    sub("Peristiwa dan Pilihan Tokoh","Events and the Character Choice");
+    para((L==="en"?"The character responds to this pressure with a choice that reveals both strength and limitation. Other characters react, and their reactions narrow the available paths."
+      :"Tokoh menanggapi tekanan itu dengan pilihan yang memperlihatkan kekuatan sekaligus keterbatasannya. Tokoh lain bereaksi, dan reaksi mereka mempersempit jalan yang tersedia.")+" "+pickUnique(r,g.voice));
+    para(pickUnique(r,g.example)+" "+(L==="en"
+      ?"Dialogue should reveal character through what is said, avoided, and finally admitted."
+      :"Dialog hendaknya memperlihatkan watak melalui hal yang diucapkan, dihindari, dan akhirnya diakui tokoh."));
+  }else if(L==="en"){
+    var heads={pembuka:["The Problem and Purpose","Key Concepts","How to Read This Book"],
+      konsep:["Defining the Concept","Evidence and Explanation","A Worked Example"],
+      uraian:["How It Works","Analysis and Comparison","Common Errors"],
+      penerapan:["Applying the Idea","Practice and Evaluation","Limits and Cautions"],
+      penutup:["Main Conclusions","Implications","Next Steps"]}[stage];
+    para("This chapter, "+title+", "+(stage==="pembuka"
+      ?"introduces the central problem and explains why it deserves careful attention from "+aud+"."
+      :stage==="penutup"?"gathers the argument of the book and states what can responsibly be concluded."
+      :"develops one part of the book argument in a clear sequence: concept, evidence, example, and application."));
+    para(ol.summary);
+    sub(heads[0],heads[0]);
+    if(disc)para("In this field, the scope of discussion covers "+disc.focus.charAt(0).toLowerCase()+disc.focus.slice(1)+
+      (refs[0]?" This framing is consistent with "+citeNarrative(refs[0])+", who emphasises ordered concepts and verifiable evidence.":""));
+    else para(pickUnique(r,g.voice)+" "+pickUnique(r,sb.reflect));
+    sub(heads[1],heads[1]);
+    if(disc)para("A concrete illustration is the following: "+disc.example.charAt(0).toLowerCase()+disc.example.slice(1)+
+      (refs[1]?" Readers who wish to examine the basis of this account may consult "+citeParenthetical(refs[1])+".":""));
+    para(pickUnique(r,g.example)+" "+(kw.length?"Attention to "+kw[0]+" helps "+aud+" distinguish the main point from supporting detail. ":"")+pickUnique(r,g.voice));
+    if(isAstro){/* astronomy detail handled below */}
+    sub(heads[2],heads[2]);
+    if(disc)para("For practice, "+disc.activity.charAt(0).toLowerCase()+disc.activity.slice(1)+
+      " Record the result honestly, including attempts that did not work, because the record is part of the evidence.");
+    para(pickUnique(r,sb.reflect)+" "+pickUnique(r,g.bridge));
   }else{
-    paras.push(joinOpen(i===0?"this book begins with one simple idea, close to the daily life of "+aud+"."
-            :"this chapter continues our journey toward "+ol.title.toLowerCase()+".")+
-      " "+pick(r,g.voice)+" "+pick(r,g.voice));
-    paras.push(ol.summary+" "+purposeSentence(i));
-    paras.push(pick(r,g.example)+" "+(kw.length?"Notice how "+kw[0]+" shows up in the daily life of "+aud+", often unnoticed. ":"")+
-      pick(r,g.voice)+" "+pick(r,g.voice));
+    var headsId={pembuka:["Masalah dan Tujuan","Konsep Kunci","Cara Membaca Buku Ini"],
+      konsep:["Pengertian dan Landasan Konsep","Bukti dan Penjelasan","Contoh yang Dikerjakan"],
+      uraian:["Cara Kerja dan Uraian","Analisis dan Perbandingan","Kesalahan yang Perlu Dihindari"],
+      penerapan:["Menerapkan Gagasan","Latihan dan Penilaian","Batasan dan Kehati-hatian"],
+      penutup:["Kesimpulan Utama","Makna bagi Pembaca","Langkah Berikutnya"]}[stage];
+    if(kind==="ilmiah"){
+      para("Bab "+title+" "+(stage==="pembuka"
+        ?"memperkenalkan masalah utama buku ini dan menjelaskan mengapa masalah tersebut penting bagi "+aud+". Pembahasan disusun runtut agar pembaca mengetahui pertanyaan yang dijawab, konsep yang digunakan, dan hasil yang diharapkan."
+        :stage==="penutup"?"merangkum argumen buku dan menegaskan kesimpulan yang dapat dipertanggungjawabkan berdasarkan uraian bab-bab sebelumnya."
+        :"mengembangkan satu bagian argumen buku secara runtut: pengertian, landasan, bukti atau contoh, analisis, lalu penerapan."));
+    }else{
+      para("Bab "+title+" melanjutkan alur buku secara wajar: dimulai dari keadaan atau peristiwa yang dihadapi "+aud+", dilanjutkan uraian sebab dan akibat, contoh nyata, kemudian pelajaran yang dapat dibawa pulang.");
+    }
+    para(ol.summary);
+    sub(headsId[0],"");
+    if(disc&&kind==="ilmiah"&&discFirst){
+      para("Ruang lingkup pembahasan bidang ini meliputi "+disc.focus.charAt(0).toLowerCase()+disc.focus.slice(1)+
+        (refs[0]?" Kerangka tersebut sejalan dengan pandangan "+citeNarrative(refs[0])+" yang menekankan konsep yang tertata dan bukti yang dapat diperiksa.":""));
+    }else if(kind==="ilmiah"){
+      var landasan=["Landasan bab ini adalah hubungan antara "+title.toLowerCase()+" dan pembahasan sebelumnya. Konsep yang telah diperkenalkan kini dipakai untuk membaca keadaan yang lebih khusus, bukan diulang dari awal.",
+        "Bab ini bertolak dari pertanyaan yang belum terjawab pada bab sebelumnya. Jawabannya dicari melalui pengertian yang tepat, contoh yang dapat diamati, dan alasan yang dapat diuji.",
+        "Fokus analisis bergeser pada "+title.toLowerCase()+". Pergeseran ini penting karena kesimpulan yang baik harus menunjukkan bagian mana yang berubah dan bagian mana yang tetap.",
+        "Pembahasan bab ini menempatkan "+title.toLowerCase()+" dalam rangkaian yang lebih besar. Dengan cara itu, pembaca melihat kedudukan gagasan ini, bukan sekadar menghafal istilahnya."];
+      para(landasan[i%landasan.length]+(refs[0]?" Pandangan "+citeNarrative(refs[0])+" membantu menjaga agar uraian tetap berpijak pada sumber yang dapat diperiksa.":""));
+    }else{
+      para(pickUnique(r,g.voice)+" "+pickUnique(r,sb.reflect));
+    }
+    sub(headsId[1],"");
+    if(isAstro&&L==="id"){
+      astroParas(i).forEach(function(x){if(!usedSentences[usedKey(x)])para(x);});
+    }else if(disc&&discFirst){
+      para("Contoh nyata yang dekat dengan pembahasan ini adalah "+disc.example.charAt(0).toLowerCase()+disc.example.slice(1)+
+        (refs[1]?" Dasar uraian tersebut dapat ditelusuri lebih lanjut pada sumber "+citeParenthetical(refs[1])+".":""));
+    }else{
+      var contoh=["Sebagai contoh, perhatikan keadaan yang berkaitan langsung dengan "+title.toLowerCase()+". Catat hal yang terlihat, pisahkan fakta dari dugaan, lalu jelaskan hubungan keduanya dengan kalimat yang runtut.",
+        "Contoh berikut dapat diamati di lingkungan pembaca. Mulailah dari hal yang paling mudah dilihat, kemudian tanyakan mengapa hal itu terjadi dan bukti apa yang mendukung jawaban tersebut.",
+        "Bayangkan "+aud+" menghadapi persoalan yang menuntut keputusan berdasarkan bab ini. Keputusan yang baik lahir dari data yang cukup, bukan dari kesan pertama.",
+        "Satu contoh yang baik lebih berguna daripada banyak contoh yang kabur. Karena itu, bab ini mengajak pembaca memeriksa satu keadaan secara mendalam sebelum membuat kesimpulan umum."];
+      para(contoh[i%contoh.length]+(refs[1]?" Rujukan "+citeParenthetical(refs[1])+" dapat dipakai untuk memeriksa dasar contoh tersebut.":""));
+    }
+    var perhatian=kw.length?["Perhatian pada "+kw[i%kw.length]+" membantu "+aud+" membedakan gagasan utama dari rincian pendukung.",
+      "Kata kunci bab ini, "+kw[i%kw.length]+", perlu dipahami sebelum pembaca menilai contoh yang diberikan.",
+      "Melalui "+kw[i%kw.length]+", pembaca dapat melihat hubungan antara konsep dan keadaan nyata.",
+      "Istilah "+kw[i%kw.length]+" bukan sekadar hafalan; istilah itu menjadi alat untuk membaca persoalan bab ini."][i%4]:"";
+    para(pickUnique(r,g.example)+" "+perhatian+" "+pickUnique(r,g.voice));
+    sub(headsId[2],"");
+    if(disc&&discFirst)para("Sebagai penerapan, "+disc.activity.charAt(0).toLowerCase()+disc.activity.slice(1)+
+      (i===0?" Catat hasilnya dengan jujur, termasuk percobaan yang belum berhasil, karena catatan tersebut merupakan bagian dari bukti belajar.":""));
+    else para("Sebagai penerapan bab ini, kerjakan satu tugas kecil yang berkaitan dengan "+title.toLowerCase()+", catat langkah dan hasilnya, lalu nilai bagian yang sudah berhasil serta bagian yang masih perlu diperbaiki.");
+    para(pickUnique(r,sb.reflect));
   }
-  var isAstro=(state.criteria||[]).indexOf("astronomi")>=0||(state.detected||[]).indexOf("astronomi")>=0;
-  if(isAstro&&L==="id"){target=Math.min(target,7);astroParas(i).forEach(function(x){paras.push(x);});}
-  paras.push((L==="id"?"Subjudul: ":"Subheading: ")+pick(r,g.subHeads));
-  while(paras.length<target){
-    var kind=paras.length%3;
-    if(kind===0)paras.push(pick(r,g.voice)+" "+pick(r,sb.reflect)+" "+pick(r,g.voice));
-    else if(kind===1)paras.push(pick(r,g.example)+" "+(L==="id"
-      ?"Ketika "+aud+" berhadapan langsung dengan situasi seperti ini, pemahaman tidak lagi sekadar teori. Ia berubah menjadi pengalaman yang melekat dan mudah diingat."
-      :"When "+aud+" face a situation like this directly, understanding is no longer mere theory. It becomes an experience that sticks and is easy to remember.")+" "+pick(r,g.voice));
-    else paras.push(pick(r,sb.reflect)+" "+pick(r,g.voice)+" "+pick(r,g.bridge));
-    if(paras.length===Math.floor(target/2)+1)paras.push((L==="id"?"Subjudul: ":"Subheading: ")+pick(r,g.subHeads));
+  var pengembang=L==="en"
+    ?["A careful reader asks what evidence would change the conclusion of this chapter. That question keeps the discussion honest and prevents a neat explanation from replacing proof.",
+      "The value of this chapter lies in the connection it makes: an idea becomes useful when it can guide observation, decision, and revision in a real situation.",
+      "Before moving on, compare the example in this chapter with a different case. The comparison shows which part of the explanation is general and which part depends on context.",
+      "Good practice is gradual. Begin with the smallest correct step, check the result, and only then increase the difficulty."]
+    :["Pembaca yang cermat akan bertanya bukti apa yang dapat mengubah kesimpulan bab ini. Pertanyaan itu menjaga uraian tetap jujur dan mencegah penjelasan yang rapi menggantikan pembuktian.",
+      "Nilai bab ini terletak pada hubungan yang dibangunnya: gagasan menjadi berguna ketika dapat memandu pengamatan, keputusan, dan perbaikan dalam keadaan nyata.",
+      "Sebelum melanjutkan, bandingkan contoh bab ini dengan keadaan lain. Perbandingan itu menunjukkan bagian penjelasan yang berlaku umum dan bagian yang bergantung pada konteks.",
+      "Latihan yang baik berlangsung bertahap. Mulailah dari langkah benar yang paling kecil, periksa hasilnya, kemudian naikkan tingkat kesulitannya.",
+      "Kesalahan pada tahap ini tidak perlu disembunyikan. Kesalahan yang dicatat dengan jelas menunjukkan konsep mana yang belum dipahami dan latihan apa yang diperlukan berikutnya.",
+      "Bahasa yang tepat membantu pembaca berpikir tepat. Karena itu, istilah kunci bab ini digunakan secara konsisten dari awal sampai ringkasan."];
+  var pi2=0;
+  while(paras.filter(function(x){return x.indexOf("Subjudul:")!==0;}).length<target&&pi2<pengembang.length){
+    var cand=pengembang[(i+pi2)%pengembang.length];pi2++;
+    if(usedSentences[usedKey(cand)])continue;
+    para(cand);
   }
-  var listItems=L==="id"
-    ?["Pahami dulu masalahnya sebelum buru-buru mencari jawaban.","Mulai dari langkah terkecil yang bisa dilakukan hari ini.","Catat prosesnya, termasuk kegagalan yang memberi pelajaran.","Ajak orang lain berdiskusi; sudut pandang baru membuka jalan.","Ulangi dan perbaiki sampai hasilnya terasa nyata."]
-    :["Understand the problem before rushing to find answers.","Start with the smallest step you can take today.","Record the process, including failures that teach you something.","Discuss it with others; a new perspective opens new paths.","Repeat and improve until the results feel real."];
-  var list=pick(r,g.listHead)+"\n"+listItems.slice(0,state.length==="pendek"?3:5).map(function(x,j){return (j+1)+". "+x;}).join("\n");
-  var astroQuote=(state.criteria||[]).indexOf("astronomi")>=0&&L==="id";
-  paras.splice(2,0,(L==="id"?"Kutipan: ":"Quote: ")+(astroQuote
-    ?pick(r,["Langit malam mengajarkan kita bahwa pertanyaan kecil dapat membawa kita sangat jauh.",
-             "Setiap bintang yang berkelip adalah undangan untuk terus bertanya dan mengamati.",
-             "Semakin kita mengenal langit, semakin kita menyadari betapa luas ciptaan yang menakjubkan ini."])
-    :pick(r,sb.reflect)));
-  paras.splice(Math.max(3,paras.length-2),0,list);
-  criteriaBlocks(i,n,r).forEach(function(b){paras.push(b);});
-  paras.push((L==="id"?"Catatan penting: ":"Key note: ")+purposeSentence(i));
-  paras.push(pick(r,sb.reflect)+" "+(i===n-1
-    ?(L==="id"?"Terima kasih sudah berjalan sejauh ini. Semoga buku ini menjadi teman yang baik dalam perjalanan Anda berikutnya."
-              :"Thank you for walking this far. May this book be a good companion on your next journey.")
-    :pick(r,sb.close)));
+  var listPool=L==="en"
+    ?[["State the problem in one sentence before seeking an answer.","Identify the concept that governs the situation.","Work through one example slowly and record each step.","Compare the result with the evidence.","Revise the conclusion when the evidence requires it."],
+      ["Name what is known and what is still uncertain.","Choose a source that can be checked.","Test the idea on a small case.","Explain the result in your own words.","Decide the next action and its measure of success."]]
+    :[["Rumuskan masalah dalam satu kalimat sebelum mencari jawaban.","Tentukan konsep yang mengatur keadaan tersebut.","Kerjakan satu contoh perlahan dan catat setiap langkahnya.","Bandingkan hasil dengan bukti yang tersedia.","Perbaiki kesimpulan apabila bukti menuntutnya."],
+      ["Sebutkan hal yang sudah diketahui dan yang masih belum pasti.","Pilih sumber yang dapat diperiksa kebenarannya.","Uji gagasan pada kasus kecil terlebih dahulu.","Jelaskan hasilnya dengan bahasa sendiri.","Tentukan tindakan berikutnya beserta ukuran keberhasilannya."],
+      ["Amati keadaan awal dengan cermat.","Susun dugaan atau rencana berdasarkan konsep bab ini.","Laksanakan langkah pertama yang paling aman.","Nilai hasilnya, termasuk kegagalannya.","Tulis pelajaran yang dapat digunakan pada kesempatan berikutnya."],
+      ["Tuliskan tujuan bab ini dengan bahasa sendiri.","Pilih contoh yang paling dekat dengan kehidupan pembaca.","Jelaskan alasan setiap langkah yang diambil.","Periksa hasil dengan kriteria yang telah ditentukan.","Catat satu perbaikan untuk percobaan berikutnya."],
+      ["Baca kembali ringkasan bab tanpa melihat catatan.","Sebutkan tiga gagasan yang paling penting.","Hubungkan gagasan itu dengan bab sebelumnya.","Kerjakan latihan tanpa membuka contoh.","Nilai jawaban dengan jujur dan perbaiki yang keliru."]];
+  var listItems=listPool[i%listPool.length];
+  var listHead=kind==="fiksi"?(L==="en"?"Story threads to follow:":"Benang cerita yang perlu diikuti:")
+    :(L==="en"?"Chapter summary and practice:":"Ringkasan dan latihan bab:");
+  var list=listHead+"\n"+listItems.slice(0,state.length==="pendek"?3:5).map(function(x,j){return (j+1)+". "+x;}).join("\n");
+  var quoteText=kind==="fiksi"?pickUnique(r,sb.reflect)
+    :(L==="en"?"Understanding "+title.toLowerCase()+" begins with a clear question and ends with evidence that can be checked."
+      :["Memahami "+title.toLowerCase()+" dimulai dari pertanyaan yang jelas dan diakhiri bukti yang dapat diperiksa.",
+        "Gagasan yang baik tentang "+title.toLowerCase()+" harus tahan diuji oleh contoh nyata.",
+        title+" mengajarkan bahwa kesimpulan yang kuat lahir dari uraian yang runtut.",
+        "Belajar "+title.toLowerCase()+" berarti berani memeriksa, bukan sekadar menghafal."][i%4]);
+  paras.splice(2,0,(L==="id"?"Kutipan: ":"Quote: ")+quoteText);
+  paras.push(list);
+  criteriaBlocks(i,n,r).forEach(function(b){if(paras.indexOf(b)<0)paras.push(b);});
+  if(kind==="ilmiah"&&L==="id"&&(i===0||i===Math.floor(n/2)||i===n-1)&&(/stem|pendidikan|sains|teknologi/.test((state.genre+" "+keys.join(" ")+" "+state.title+" "+state.synopsis).toLowerCase()))){
+    var tugasPrompt={pembuka:"Bantu saya merumuskan masalah nyata yang dekat dengan pembaca, lalu tuliskan tiga pertanyaan pemantik.",
+      konsep:"Jelaskan konsep bab ini dengan bahasa sederhana, beri satu contoh dan satu bukan contoh, lalu uji pemahaman saya dengan tiga pertanyaan.",
+      uraian:"Periksa uraian saya. Tunjukkan bagian yang belum didukung bukti dan tanyakan hal yang perlu saya perjelas.",
+      penerapan:"Bantu saya menyusun latihan bertahap dan kriteria keberhasilan yang terukur untuk bab ini.",
+      penutup:"Bantu saya memeriksa kesimpulan bab ini: mana yang didukung bukti, mana yang masih dugaan."}[stage];
+    paras.push("Prompt siap pakai:\nPeran: Kamu adalah pendamping belajar yang memahami pembelajaran STEM.\nKonteks: Buku "+cleanField(state.title)+", bab "+title+", pembaca "+aud+". Tempel Kotak Konteks kelas Anda di sini.\nTugas: "+tugasPrompt+"\nAturan: Jangan mengarang sumber, data, atau rumusan resmi. Bila sumber resmi diperlukan, minta saya menempelkannya. Hasil akhir tetap saya periksa dan saya putuskan.\nFormat: Sajikan jawaban dalam tabel atau daftar langkah yang siap dipakai.");
+  }
+  if(kind!=="fiksi"){
+    para(L==="en"
+      ?"In short, this chapter has moved from the question raised at its opening to a conclusion supported by concepts, examples, and sources that readers can examine again."
+      :["Singkatnya, bab ini bergerak dari pertanyaan awal menuju kesimpulan yang didukung konsep, contoh, dan sumber yang dapat diperiksa kembali.",
+        "Dengan demikian, "+title.toLowerCase()+" tidak berhenti sebagai pengertian, tetapi menjadi dasar untuk pengamatan dan keputusan berikutnya.",
+        "Ringkasan bab ini menegaskan hubungan antara masalah, bukti, dan penerapan yang telah diuraikan secara runtut.",
+        "Pembaca kini mempunyai bekal untuk menilai "+title.toLowerCase()+" dengan alasan yang lebih jelas dan sumber yang dapat ditelusuri."][i%4]);
+    var rb=chapterRefBlock(i);if(rb)paras.push(rb);
+  }else{
+    para(i===n-1
+      ?(L==="en"?"Thank you for following this story to its end. May its meaning remain with you.":"Terima kasih sudah mengikuti cerita ini sampai akhir. Semoga maknanya tinggal bersama pembaca.")
+      :pickUnique(r,sb.close));
+  }
   return cleanWriting(paras.join("\n\n"));
 }
+
 function writeAllChapters(){
   if(!state.outline.length){if(!generateOutline())return false;}
-  syncFormToState();
+  syncFormToState();resetUsedSentences();
   state.contents=state.outline.map(function(_,i){return genChapter(i,state.seeds[i]||1);});
   return true;
 }
@@ -1559,31 +1875,14 @@ function illustrationHTML(i,srcOverride){
 
 
 function renderCriteria(){
-  var grid=$("criteriaGrid"),box=$("detectedBox");
-  if(!grid||!box)return;
-  var d=t();
-  var det=state.detected||[];
-  var chosen=(state.criteria&&state.criteria.length)?state.criteria:det;
-  box.innerHTML=chosen.length?
-    "<b>"+esc(d.detectedLabel)+":</b> "+esc(chosen.map(function(k){return disciplineLabel(k);}).join(", "))+"."
-    :esc(d.detectedNone);
+  /* Bidang buku tidak ditampilkan; deteksi berjalan otomatis dari judul,
+     kategori, dan cerita singkat agar panel tidak membingungkan. */
+  var chosen=(state.criteria&&state.criteria.length)?state.criteria:(state.detected||[]);
   var fw=$("fictionModeWrap");
-  if(fw)fw.classList.toggle("hidden",chosen.indexOf("fiksi")<0);
-  grid.innerHTML=Object.keys(DISCIPLINES).map(function(k){
-    var on=(state.criteria||[]).indexOf(k)>=0;
-    var isDet=det.indexOf(k)>=0;
-    return '<label class="check-card'+(on?" on":"")+(isDet?" detected-card":"")+'">'+
-      '<input type="checkbox" data-criteria="'+k+'"'+(on?" checked":"")+"><span>"+esc(disciplineLabel(k))+"</span></label>";
-  }).join("");
-  grid.querySelectorAll("[data-criteria]").forEach(function(cb){
-    cb.onchange=function(){
-      state.criteriaManual=true;
-      state.criteria=Array.prototype.slice.call(grid.querySelectorAll("[data-criteria]:checked"))
-        .map(function(x){return x.getAttribute("data-criteria");});
-      renderCriteria();
-    };});
-  segHTML("fictionModeSeg",d.fictionModes,state.fictionMode);
+  if(fw)fw.classList.toggle("hidden",chosen.indexOf("fiksi")<0&&state.genre!=="fiksi");
+  segHTML("fictionModeSeg",t().fictionModes,state.fictionMode);
 }
+
 function renderStatic(){
   var d=t();
   document.documentElement.lang=state.uiLang;
@@ -2296,7 +2595,7 @@ function blockKind(block){
 var FEATURE_LABELS=["Grafik","Chart","Logika matematika","Mathematical logic","Praktik Excel","Excel practice",
 "Fokus disiplin","Discipline focus","Istilah penting","Key terms","Unsur fiksi","Fiction elements",
 "Cuplikan cerita","Story excerpt","Bahasa cerita utuh","Full story language","Fakta dan data","Facts and data",
-"Rujukan","References","Linimasa","Timeline"];
+"Rujukan","References","Rujukan bab","Chapter references","Prompt siap pakai","Ready-to-use prompt","Linimasa","Timeline"];
 function parseFeature(block){
   var lines=block.split("\n").map(function(l){return l.trim();}).filter(Boolean);
   if(!lines.length)return null;
@@ -2345,6 +2644,10 @@ function featureHTML(f){
       var idx=l.indexOf(":");
       if(idx>0&&idx<24)return "<p><b>"+esc(l.slice(0,idx+1))+"</b> "+esc(l.slice(idx+1).trim())+"</p>";
       return "<p>"+esc(l)+"</p>";}).join("")+"</div>";
+  }
+  if(/^(Rujukan|Chapter references|References)/.test(f.title)){
+    return '<div class="feature-box ref-box"><h4>'+esc(f.title)+'</h4><div class="ref-list">'+
+      f.lines.map(function(l){return '<p class="ref-entry">'+esc(l)+"</p>";}).join("")+"</div></div>";
   }
   var table=f.rows.length>1&&f.rows.every(function(r){return r[1];});
   if(table){
@@ -2414,7 +2717,8 @@ function chapterPageSpan(i){
 function bookPageMap(){
   var page=5,chapters=state.outline.map(function(_,i){
     var start=page;page+=chapterPageSpan(i);return start;});
-  return {cover:1,title:2,toc:3,intro:4,chapters:chapters,total:page-1};
+  var hasBib=typeof bibliographyRefs==="function"&&bibliographyRefs().length>0;
+  return {cover:1,title:2,toc:3,intro:4,chapters:chapters,bibliography:hasBib?page:0,total:(hasBib?page+1:page)-1};
 }
 function introParagraphs(){
   var L=state.bookLang,aud=cleanField(state.audience).replace(/^usia sekolah$/i,"siswa sekolah dasar")||(L==="en"?"readers":"pembaca");
@@ -2426,12 +2730,14 @@ function introParagraphs(){
     syn,
     "This book is arranged as a gradual journey through "+state.outline.length+" chapters. It begins with "+first+(mid?", moves through "+mid:"")+", and closes with "+last+". Each chapter builds on the one before it, so the ideas grow in a clear and steady order.",
     "The book was written for "+aud+". Read it slowly, pause at the important ideas, and try the examples in your own daily life. Understanding becomes lasting when it is practised, reflected on, and shared with others.",
-    "Happy reading, and happy learning."];
+    (bookKind()==="ilmiah"?"How to read this book: begin with the problem in each chapter, follow the concepts and evidence, try the example, complete the practice, and check the chapter references. Sources cited in the text are gathered in the reference list at the end of the book, arranged in APA style.":""),
+    "Happy reading, and happy learning."].filter(Boolean);
   return [
     syn,
     "Buku ini disusun sebagai perjalanan bertahap dalam "+state.outline.length+" bab. Perjalanan dimulai dari "+first+(mid?", berlanjut melalui "+mid:"")+", lalu ditutup dengan "+last+". Setiap bab dibangun di atas bab sebelumnya sehingga gagasan tumbuh dengan urutan yang jelas dan runtut.",
     "Buku ini ditulis untuk "+aud+". Bacalah perlahan, berhentilah sejenak pada gagasan yang penting, lalu cobalah contoh-contohnya dalam kehidupan sehari-hari. Pemahaman menjadi melekat ketika dipraktikkan, direnungkan, dan dibagikan kepada orang lain.",
-    "Selamat membaca dan selamat belajar."];
+    (bookKind()==="ilmiah"?"Cara membaca buku ini: mulailah dari masalah pada tiap bab, ikuti konsep dan buktinya, kerjakan contohnya, selesaikan latihannya, lalu periksa rujukan bab. Sumber yang disitasi dalam teks dihimpun pada daftar pustaka di akhir buku dan disusun menurut gaya APA. Buku ini mengikuti alur buku biasa: pendahuluan, bab yang runtut, ringkasan dan rujukan pada tiap bab, kemudian daftar pustaka.":""),
+    "Selamat membaca dan selamat belajar."].filter(Boolean);
 }
 function introHTML(){
   return introParagraphs().map(function(par,i,arr){
@@ -2460,7 +2766,10 @@ function previewSections(){
     state.outline.map(function(ol,i){
       return '<button type="button" class="toc-item" data-pv="'+(i+4)+'"><b>'+(i+1)+"</b>"+
         '<span class="toc-name">'+esc(cleanField(ol.title))+'</span><span class="toc-dots"></span>'+
-        '<span class="toc-page">'+map.chapters[i]+"</span></button>";}).join("");
+        '<span class="toc-page">'+map.chapters[i]+"</span></button>";}).join("")+
+    (map.bibliography?'<button type="button" class="toc-item" data-pv="'+(state.outline.length+4)+'"><b>§</b>'+
+      '<span class="toc-name">'+esc(bibliographyTitle())+'</span><span class="toc-dots"></span>'+
+      '<span class="toc-page">'+map.bibliography+"</span></button>":"");
   secs.push({key:"toc",html:'<div class="'+bookClass("toc-page")+'" id="pv-sec-2">'+
     "<h2>"+esc(bd.toc)+'</h2><div class="chapter-rule"></div><div class="toc-list">'+tocItems+"</div>"+
     bookFooter(map.toc)+"</div>"});
@@ -2473,6 +2782,9 @@ function previewSections(){
       "<h2>"+esc(cleanField(ol.title))+'</h2><div class="chapter-rule"></div>'+chapterHTML(i)+
       bookFooter(map.chapters[i])+"</div>"});
   });
+  if(map.bibliography)secs.push({key:"bibliography",html:'<div class="'+bookClass("bibliography-page")+'" id="pv-sec-'+(state.outline.length+4)+'">'+
+    "<h2>"+esc(bibliographyTitle())+'</h2><div class="chapter-rule"></div>'+bibliographyHTML()+
+    bookFooter(map.bibliography)+"</div>"});
   return secs;
 }
 function renderPreview(){
@@ -2536,6 +2848,7 @@ function bookPlainText(){
   out.push(introWord()+" .... "+map.intro);
   state.outline.forEach(function(ol,i){
     out.push((i+1)+". "+cleanField(ol.title)+" .... "+map.chapters[i]);});
+  if(map.bibliography)out.push(bibliographyTitle()+" .... "+map.bibliography);
   out.push("\n\n"+introWord().toUpperCase()+"\n");
   out.push(introParagraphs().join("\n\n"));
   state.outline.forEach(function(ol,i){
@@ -2546,6 +2859,10 @@ function bookPlainText(){
     out.push(cleanWriting(state.contents[i]||"").replace(/^(?:Kutipan|Quote)\s*:\s*(.+)$/gim,
       function(m,q){q=q.trim();if(!/[.!?]$/.test(q))q+=".";return "\u201C"+q+"\u201D";}));
   });
+  if(map.bibliography){
+    out.push("\n\n"+bibliographyTitle().toUpperCase()+"\n");
+    bibliographyRefs().forEach(function(r){out.push(apaEntry(r));});
+  }
   return out.join("\n");
 }
 function bookHTMLDoc(forWord,coverDataUrl){
@@ -2587,6 +2904,8 @@ function bookHTMLDoc(forWord,coverDataUrl){
     ".chart-box{margin:24px 0;padding:20px 22px;background:#fff;border:1.5px solid #d8e6e2}"+
     ".chart-box h4{font-family:Arial,sans-serif;text-align:center;color:"+pal.band+"}"+
     ".chart-box svg{width:100%;height:auto}.chart-cap{text-align:center;color:#5d6d7a;font-size:.9em}"+
+    ".ref-list p{padding-left:2em;text-indent:-2em;text-align:left;margin:0 0 10px}"+
+    ".ref-list p{padding-left:2em;text-indent:-2em;text-align:left;margin:0 0 10px}"+
     "mark.hl{background:#ffe58a;color:inherit;padding:0 .14em;border-radius:.22em;font-weight:bold}"+
     ".quote-kotak blockquote.quote{background:linear-gradient(135deg,"+pal.q+",#fff8e6);border:2px solid "+pal.a+";border-left:9px solid "+pal.b+";border-radius:18px}"+
     ".quote-putus blockquote.quote{background:#fff;border:2.5px dashed "+pal.a+";border-radius:18px}"+
@@ -2613,13 +2932,16 @@ function bookHTMLDoc(forWord,coverDataUrl){
     '<tr><td class="no"></td><td>'+esc(introWord())+'</td><td class="pg">'+map.intro+"</td></tr>"+
     state.outline.map(function(ol,i){
       return '<tr><td class="no">'+(i+1)+"</td><td>"+esc(cleanField(ol.title))+
-        '</td><td class="pg">'+map.chapters[i]+"</td></tr>";}).join("")+"</tbody></table>";
+        '</td><td class="pg">'+map.chapters[i]+"</td></tr>";}).join("")+
+    (map.bibliography?'<tr><td class="no"></td><td>'+esc(bibliographyTitle())+'</td><td class="pg">'+map.bibliography+"</td></tr>":"")+"</tbody></table>";
   h+='<div class="pb"></div><h2 style="text-align:center">'+esc(introWord())+
     '</h2><div class="chapter-rule"></div>'+introHTML();
   state.outline.forEach(function(ol,i){
     h+='<div class="pb"></div><p class="chapter-kicker">'+esc(bd.chapterWord)+" "+(i+1)+"</p><h2 style='text-align:center'>"+
       esc(cleanField(ol.title))+'</h2><div class="chapter-rule"></div>'+chapterHTML(i);
   });
+  if(map.bibliography)h+='<div class="pb"></div><h2 style="text-align:center">'+esc(bibliographyTitle())+
+    '</h2><div class="chapter-rule"></div>'+bibliographyHTML();
   h+="</body></html>";
   return h;
 }
@@ -3073,6 +3395,14 @@ async function buildPDFCanvas(onProgress){
       firstPara=false;
     }
   }
+  if(bibliographyRefs().length){
+    newPage("bibliography");cur.y=TOP+30;
+    textBlock(bibliographyTitle(),"800 36px 'Playfair Display',Georgia,serif",36,46,pal.band,{center:true,spaceAfter:6});
+    rule(64,pal.b);cur.y+=14;
+    bibliographyRefs().forEach(function(r){
+      textBlock(apaEntry(r),"400 15.5px Lora,Georgia,serif",15.5,25,"#22303c",{indent:34,rightPad:0,spaceAfter:10});
+    });
+  }
   /* Isi daftar isi dengan nomor sebenarnya */
   (function(){
     var x=tocPage.ctx;cur=tocPage;cur.y=TOP+30;
@@ -3095,6 +3425,7 @@ async function buildPDFCanvas(onProgress){
     }
     tocRow(introWord(),starts.intro,true);
     state.outline.forEach(function(ol,i){tocRow((i+1)+".  "+cleanField(ol.title),starts["ch"+(i+1)],false);});
+    if(starts.bibliography)tocRow(bibliographyTitle(),starts.bibliography,true);
   })();
   /* Nomor halaman */
   pages.forEach(function(pg,idx){
@@ -3511,6 +3842,7 @@ function buildPDFLegacy(){
   addWrapped(tocLine(introWord(),pdfMap.intro),"F2",12,22,{indent:8,color:hexRGB(pal.band)});
   state.outline.forEach(function(ol,i){
     addWrapped(tocLine((i+1)+".  "+cleanField(ol.title),pdfMap.chapters[i]),"F1",12,22,{indent:8});});
+  if(pdfMap.bibliography)addWrapped(tocLine(bibliographyTitle(),pdfMap.bibliography),"F2",12,22,{indent:8,color:hexRGB(pal.band)});
   add("", "F1",11,1,{brk:true});
   add(introWord(),"F2",23,30,{center:true,color:hexRGB(pal.band),mark:"intro"});
   add("", "F1",11,16);
@@ -3561,6 +3893,12 @@ function buildPDFLegacy(){
       add("", "F1",11,7);
     });
   });
+  if(bibliographyRefs().length){
+    add("", "F1",11,1,{brk:true});
+    add(bibliographyTitle(),"F2",23,30,{center:true,color:hexRGB(pal.band),mark:"bibliography"});
+    add("", "F1",11,16);
+    bibliographyRefs().forEach(function(r){addWrapped(apaEntry(r),"F1",11,17,{indent:24});add("", "F1",11,7);});
+  }
   /* Nomor daftar isi dari paginasi sebenarnya */
   (function(){
     var simY=PH-64,simPage=3,starts={};
@@ -3575,6 +3913,8 @@ function buildPDFLegacy(){
     state.outline.forEach(function(ol,i){
       if(lines[3+i]&&starts["ch"+i])lines[3+i].text=tocLine((i+1)+".  "+cleanField(ol.title),starts["ch"+i]);
     });
+    var bibIdx=3+state.outline.length;
+    if(lines[bibIdx]&&starts.bibliography)lines[bibIdx].text=tocLine(bibliographyTitle(),starts.bibliography);
   })();
   var page="",yy=PH-64,pageNo=3;
   function flush(){
@@ -3817,10 +4157,11 @@ async function buildEPUB(){
     '<item id="intro" href="intro.xhtml" media-type="application/xhtml+xml"/>'+
     state.outline.map(function(_,i){
       return '<item id="ch'+(i+1)+'" href="chapter'+(i+1)+'.xhtml" media-type="application/xhtml+xml"/>';}).join("")+
+    (bibliographyRefs().length?'<item id="bibliography" href="bibliography.xhtml" media-type="application/xhtml+xml"/>':"")+
     state.outline.map(function(_,i){return canvaIllusData(i)?
       '<item id="illus'+(i+1)+'" href="illus'+(i+1)+'.jpg" media-type="image/jpeg"/>':"";}).join("");
   var spine='<itemref idref="cover"/><itemref idref="title"/><itemref idref="nav"/><itemref idref="intro"/>'+state.outline.map(function(_,i){
-    return '<itemref idref="ch'+(i+1)+'"/>';}).join("");
+    return '<itemref idref="ch'+(i+1)+'"/>';}).join("")+(bibliographyRefs().length?'<itemref idref="bibliography"/>':"");
   var opf='<?xml version="1.0" encoding="utf-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="bookid" version="3.0">'+
     '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'+
     '<dc:identifier id="bookid">'+uid+"</dc:identifier>"+
@@ -3835,14 +4176,17 @@ async function buildEPUB(){
   var nav=xhtmlPage(bd.toc,"<h1>"+esc(bd.toc)+'</h1><nav epub:type="toc" xmlns:epub="http://www.idpf.org/2007/ops"><ol>'+
     '<li><a href="intro.xhtml">'+esc(introWord())+" .... "+epubMap.intro+"</a></li>"+
     state.outline.map(function(ol,i){
-      return '<li><a href="chapter'+(i+1)+'.xhtml">'+esc(cleanField(ol.title))+" .... "+epubMap.chapters[i]+"</a></li>";}).join("")+"</ol></nav>");
+      return '<li><a href="chapter'+(i+1)+'.xhtml">'+esc(cleanField(ol.title))+" .... "+epubMap.chapters[i]+"</a></li>";}).join("")+
+    (epubMap.bibliography?'<li><a href="bibliography.xhtml">'+esc(bibliographyTitle())+" .... "+epubMap.bibliography+"</a></li>":"")+"</ol></nav>");
   var ncx='<?xml version="1.0" encoding="utf-8"?>\n<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">'+
     "<head><meta name=\"dtb:uid\" content=\""+uid+'"/></head><docTitle><text>'+esc(state.title)+"</text></docTitle><navMap>"+
     '<navPoint id="np-intro" playOrder="1"><navLabel><text>'+esc(introWord())+
       '</text></navLabel><content src="intro.xhtml"/></navPoint>'+
     state.outline.map(function(ol,i){
       return '<navPoint id="np'+(i+1)+'" playOrder="'+(i+2)+'"><navLabel><text>'+esc(cleanField(ol.title))+
-        '</text></navLabel><content src="chapter'+(i+1)+'.xhtml"/></navPoint>';}).join("")+"</navMap></ncx>";
+        '</text></navLabel><content src="chapter'+(i+1)+'.xhtml"/></navPoint>';}).join("")+
+    (bibliographyRefs().length?'<navPoint id="np-bibliography" playOrder="'+(state.outline.length+2)+'"><navLabel><text>'+esc(bibliographyTitle())+
+      '</text></navLabel><content src="bibliography.xhtml"/></navPoint>':"")+"</navMap></ncx>";
   var css="body{font-family:Georgia,serif;line-height:1.8}h1,h2{text-align:center;line-height:1.3}"+
     "p{text-align:justify}.sub{text-align:center;font-style:italic;color:#555}img{max-width:100%}"+
     "h3{border-left:5px solid #e8a33d;padding-left:12px}"+
@@ -3901,6 +4245,8 @@ async function buildEPUB(){
       '<p class="chapter-kicker">'+esc(bd.chapterWord)+" "+(i+1)+"</p><h1>"+esc(cleanField(ol.title))+"</h1>"+
       chapterHTML(i,data?"illus"+(i+1)+".jpg":null)))});
   });
+  if(bibliographyRefs().length)files.push({name:"OEBPS/bibliography.xhtml",bytes:enc.encode(xhtmlPage(bibliographyTitle(),
+    "<h1>"+esc(bibliographyTitle())+"</h1>"+bibliographyHTML()))});
   return zipStore(files);
 }
 
@@ -3968,14 +4314,14 @@ function loadExample(){
   state.previewPage=0;renderStats();setTab(0);
 }
 function clearBook(){
-  state.title="";state.subtitle="";state.author="";state.synopsis="";state.audience="";
+  state.title="";state.subtitle="";state.author="";state.synopsis="";state.sources="";state.audience="";
   state.outline=[];state.contents=[];state.seeds=[];state.chapterIllus=[];state.coverImage=null;state.previewPage=0;
   state.criteria=[];state.detected=[];state.criteriaManual=false;
-  ["fTitle","fSubtitle","fAuthor","fSynopsis","fAudience"].forEach(function(id){$(id).value="";});
+  ["fTitle","fSubtitle","fAuthor","fSynopsis","fSources","fAudience"].forEach(function(id){if($(id))$(id).value="";});
   renderStats();setTab(0);$("fTitle").focus();
 }
 function bindEvents(){
-  ["fTitle","fSubtitle","fAuthor","fSynopsis","fAudience"].forEach(function(id){
+  ["fTitle","fSubtitle","fAuthor","fSynopsis","fSources","fAudience"].forEach(function(id){if(!$(id))return;
     $(id).addEventListener("input",function(){syncFormToState();
       if(id==="fTitle"||id==="fSubtitle"||id==="fSynopsis")applyDetection();
       if(state.tab===2)drawCover($("coverCanvas"));});});
